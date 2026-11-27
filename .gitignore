@@ -1,0 +1,61 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*.ppk
+secrets/
+# wazuh ertificates and passwords
+wazuh-certificates/
+wazuh-certificates.tar
+wazuh-install-files.tar
+config.yml.bak
+*password*.txt
+*.vault
+vault-password*
+
+# raw data
+raw/
+private/
+*.evtx
+*.log
+*.log.*
+*.pcapng
+tests/pcap/raw/
+eval/calm/
+eval/runs/*.raw
+
+# artifacts
+navigator-layer.json
+sigma-out/
+converted/
+build/
+dist/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# docker
+docker-compose.override.yml
+compose.override.yml
+
+# personal working plan, not published
+docs/PLAN.md
+docs/NOTES.md
