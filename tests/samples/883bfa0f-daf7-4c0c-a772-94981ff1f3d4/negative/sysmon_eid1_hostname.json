@@ -1,0 +1,12 @@
+{
+  "_note": "Synthetic sample written by hand for the CI pipeline, not captured from a real host",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-11-28 12:05:00.000",
+  "Image": "C:\\Windows\\System32\\hostname.exe",
+  "OriginalFileName": "hostname.exe",
+  "CommandLine": "hostname",
+  "User": "LAB\\user",
+  "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+  "ParentCommandLine": "cmd.exe"
+}

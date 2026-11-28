@@ -1,0 +1,24 @@
+title: Whoami Execution
+id: 883bfa0f-daf7-4c0c-a772-94981ff1f3d4
+status: experimental
+description: >
+    Execution of whoami.exe, a built-in Windows utility that shows the current user and privileges.
+    A common first step of local reconnaissance. Used as the first learning rule for the CI pipeline.
+references:
+    - https://attack.mitre.org/techniques/T1033/
+author: Detection-as-Code lab
+date: 2026-11-28
+tags:
+    - attack.discovery
+    - attack.t1033
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\whoami.exe'
+    condition: selection
+falsepositives:
+    - Administrators and support staff checking the current account
+    - Installers, scripts and management tools that call whoami
+level: low
