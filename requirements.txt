@@ -1,0 +1,13 @@
+# Tooling for rule validation and conversion, used in CI and locally.
+# Python 3.11 or newer (developed on 3.13). All versions are pinned exactly, and each was
+# at least two weeks old when pinned.
+#
+# pySigma is held at the 1.x line: pySigma-backend-elasticsearch 2.1.1 requires pysigma<2,
+# while sigma-cli 4.x requires pysigma>=2. Revisit when the Elasticsearch backend supports pySigma 2.
+sigma-cli==3.1.0
+pysigma==1.5.1
+pySigma-backend-splunk==2.1.0
+pySigma-backend-elasticsearch==2.1.1
+pySigma-pipeline-sysmon==2.0.0
+PyYAML==6.0.3
+yamllint==1.38.0
