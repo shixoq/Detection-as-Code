@@ -1,0 +1,26 @@
+# Template for a new Sigma rule.
+# Copy to rules/sigma/<platform>/<short-name>.yml and fill in every field.
+# Generate a fresh id with: python -c "import uuid; print(uuid.uuid4())"
+# Keep this file outside rules/ so that CI does not validate the placeholders.
+title: Short summary of the behavior, without a "Detects" prefix
+id: 00000000-0000-0000-0000-000000000000
+status: experimental   # experimental | test | stable | deprecated | unsupported
+description: What the rule detects and why it matters, in one or two sentences.
+references:
+    - https://attack.mitre.org/techniques/TXXXX/
+author: <your name or handle>
+date: YYYY-MM-DD
+modified: YYYY-MM-DD
+tags:
+    - attack.<tactic>
+    - attack.tXXXX
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\example.exe'
+    condition: selection
+falsepositives:
+    - A legitimate activity that can trigger this rule
+level: medium   # informational | low | medium | high | critical
