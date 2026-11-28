@@ -18,7 +18,4 @@ detection:
     selection:
         Image|endswith: '\whoami.exe'
     condition: selection
-falsepositives:
-    - Administrators and support staff checking the current account
-    - Installers, scripts and management tools that call whoami
 level: low
