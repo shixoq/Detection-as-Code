@@ -1,8 +1,8 @@
-#Keep LF line endings in the repository and in checkouts on every OS
-# A script with CRLF breaks on Linux: "bad interpreter: /usr/bin/env bash\r"
-*.sh   text eol=ef
-*.py   text eol=ef
-*.yml  text eof=lf
+# Keep LF line endings in the repository and in checkouts on every OS.
+# A script with CRLF breaks on Linux: "bad interpreter: /usr/bin/env bash\r".
+*.sh   text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
 *.yaml text eol=lf
 *.md   text eol=lf
 *.json text eol=lf
