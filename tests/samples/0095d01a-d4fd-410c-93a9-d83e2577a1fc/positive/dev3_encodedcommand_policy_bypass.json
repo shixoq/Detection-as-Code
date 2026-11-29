@@ -1,0 +1,14 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-11-29 14:17:55.970",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "OriginalFileName": "PowerShell.EXE",
+  "CommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -ExecutionPolicy Bypass -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAiAGQAYQBjAC0AZABlAHYAMwAiAA==",
+  "CurrentDirectory": "C:\\Windows\\system32\\",
+  "User": "LAB\\Administrator",
+  "IntegrityLevel": "High",
+  "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\""
+}
