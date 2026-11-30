@@ -1,0 +1,21 @@
+<!--
+  Native Wazuh rules for Windows host detections of the Detection-as-Code project.
+  ID block 150000-150999, see docs/adr/0002-wazuh-rule-id-block.md.
+  Deployed to /var/ossec/etc/rules/dac_windows_host.xml on the manager.
+-->
+<group name="dac,windows,sysmon,">
+
+  <!-- Sigma rule 0095d01a-d4fd-410c-93a9-d83e2577a1fc: PowerShell Encoded Command Execution -->
+  <rule id="150001" level="8">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(enc|encodedcommand)\s</field>
+    <description>PowerShell started with an encoded command (-enc or -EncodedCommand)</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1027.010</id>
+    </mitre>
+    <info type="text">sigma_id: 0095d01a-d4fd-410c-93a9-d83e2577a1fc</info>
+  </rule>
+
+</group>

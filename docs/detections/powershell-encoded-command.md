@@ -62,10 +62,16 @@ Samples: `tests/samples/0095d01a-d4fd-410c-93a9-d83e2577a1fc/positive/` (3 files
 They were produced from the lab events by `scripts/wazuh_event_to_sample.py`, which keeps only the fields used by the
 rule and drops identifiers and hashes.
 
-Conversion to Splunk and Elasticsearch works in CI. The native Wazuh rule and its `wazuh-logtest` results are not
-written yet.
+Conversion to Splunk and Elasticsearch works in CI.
 
-Alerts that Wazuh already produced for the same events (observed on 2026-11-29, rule definitions not analysed yet):
+Native Wazuh rule: `rules/wazuh/dac_windows_host.xml`, rule 150001, level 8. Unlike the built-in rule 92057 it does not
+depend on the parent process, and it matches `-enc` as well as `-encodedcommand`.
+
+### Alerts Wazuh already produced for the same events (before the native rule)
+
+Observed on 2026-11-29. Definitions read from the manager: rule 92057 (level 12) requires a parent process that matches
+`powershell.exe` and, after `powershell.exe` in the command line, one of the parameter forms `encodedcommand`, `e`,
+`ea`, `ec`, `encodeda`, `encode`, `en`, `enco`. The common form `-enc` is not in that list.
 
 | Scenario | Sysmon event 1 | Security event 4688 |
 |---|---|---|
@@ -73,14 +79,43 @@ Alerts that Wazuh already produced for the same events (observed on 2026-11-29, 
 | dev2 (`-EncodedCommand`, parent cmd.exe) | rule 92032, level 3, "Suspicious Windows cmd shell execution" | rule 67027, level 3 |
 | dev3 (`-ExecutionPolicy Bypass`, parent powershell.exe) | rule 92057, level 12, "...executed a base64 encoded command" | rule 67027, level 3 |
 
-So an existing rule recognizes an encoded command in dev3 only. In dev1 and dev2 the alert is raised for another
-reason (the parent process), and the Security events get only the generic process creation alert.
-Which part of the command line triggers rule 92057 still has to be checked in its definition.
+The built-in rules recognize an encoded command only when the parent is PowerShell and the parameter is written in one
+of the listed forms (dev3). In dev1 and dev2 the alert is raised for another reason (the parent process), and the
+Security events get only the generic process creation alert.
+
+### With rule 150001 deployed (alerts.json, 2026-11-30)
+
+| Scenario | Parent | Final alert |
+|---|---|---|
+| dev1 `-enc` | powershell.exe | 150001, level 8 |
+| dev2 hidden via cmd | cmd.exe | 150001, level 8 |
+| dev3 `-EncodedCommand` | powershell.exe | 92057, level 12 (the conditions of 150001 match as well) |
+| interactive window | explorer.exe | 100100, level 3 |
+| control `-Command` (2 runs) | powershell.exe | 92027, level 4 (150001 does not fire) |
+
+Observations:
+
+- dev1 and dev2: rule 150001 replaced the weaker alerts 92027 (level 4) and 92032 (level 3).
+- dev3: the built-in rule 92057 (level 12) stayed the final alert although 150001 also matches. These three results are
+  consistent with "the matching rule with the higher level becomes the alert" and not with "the first or the last
+  loaded file wins". This is an inference from three observations, not a confirmed rule of the engine.
+- The control commands and the interactive window do not trigger 150001.
+
+How it was tested: `wazuh-logtest` could not be used. Through both the command line tool and the API (with
+`log_format` set to `eventchannel`) a Windows event is decoded as plain `json` and the Windows rules never see it.
+A workaround from the community changes the built-in rule 60000 temporarily; it was not used because a manager restart
+during the change would break Windows event analysis on the working manager. The results above come from running the
+scenarios on WS-01 and reading `alerts.json`. Anonymized event lines for a future logtest harness are stored in
+`tests/wazuh/powershell-encoded-command.jsonl`.
+
+Not covered: Security event 4688. The native rule works on Sysmon event 1 only.
 
 ## False positives and exclusions
 
 Not analysed yet. Known legitimate uses from general knowledge, not yet observed in the lab: management and deployment
-agents, installers and administrator scripts that pass a script as an encoded command. No exclusions are defined.
+agents, installers and administrator scripts that pass a script as an encoded command. No encoded launch other than the
+test scenarios has been seen in the lab so far; behavior on normal activity is measured on a baseline in stage 6.
+No exclusions are defined.
 
 ## Analyst actions
 
