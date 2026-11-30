@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""Turn a captured Wazuh archive event (Sysmon Event ID 1) into a flat sample file.
+"""Turn captured Wazuh archive events (Sysmon Event ID 1) into test inputs.
 
-The samples used by the Sigma tests are flat JSON objects with Sysmon field names
-(Image, CommandLine, ParentImage, ...). This script avoids copying events by hand.
+Two outputs are supported:
 
-Usage:
-  python scripts/wazuh_event_to_sample.py events.jsonl --list
-  python scripts/wazuh_event_to_sample.py events.jsonl --pick 3 --out tests/samples/<id>/positive/name.json
+1. A flat sample for the Sigma tests (Sysmon field names such as Image and CommandLine):
+     python scripts/wazuh_event_to_sample.py events.jsonl --list
+     python scripts/wazuh_event_to_sample.py events.jsonl --pick 3 --out tests/samples/<id>/positive/name.json
 
-events.jsonl holds one archives.json line per event (for example extracted on the manager).
-Only the fields listed in FIELDS are kept. GUIDs, hashes, process and logon identifiers
-and the agent address are dropped.
+2. Anonymized input lines for wazuh-logtest, one event per line (the original agent event, field "full_log"):
+     python scripts/wazuh_event_to_sample.py events.jsonl --picks 3,6,10 --logtest-out tests/wazuh/name.jsonl
+
+events.jsonl holds one archives.json line per event, extracted on the manager.
+Flat samples keep only the fields listed in FIELDS. For logtest input, process and logon GUIDs are replaced with
+placeholders that stay consistent inside one event; the Sysmon provider GUID is a public constant and is kept.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -31,6 +34,9 @@ FIELDS = {
     "parentImage": "ParentImage",
     "parentCommandLine": "ParentCommandLine",
 }
+
+SYSMON_PROVIDER_GUID = "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"
+GUID_RE = re.compile(r"\{[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}")
 
 
 def unescape(value: str) -> str:
@@ -62,24 +68,56 @@ def to_sample(event: dict, note: str) -> dict:
     return sample
 
 
+def anonymize_full_log(full_log: str) -> str:
+    """Replace GUIDs with stable placeholders; the result is still the same single-line JSON."""
+    mapping: dict[str, str] = {}
+
+    def replace(match: re.Match) -> str:
+        guid = match.group(0)
+        if guid.lower() == SYSMON_PROVIDER_GUID:
+            return guid
+        if guid not in mapping:
+            mapping[guid] = "{00000000-0000-4000-8000-%012d}" % (len(mapping) + 1)
+        return mapping[guid]
+
+    return GUID_RE.sub(replace, full_log)
+
+
+def describe(events: list[dict]) -> None:
+    for index, event in enumerate(events, 1):
+        win = event["data"]["win"]
+        data = win["eventdata"]
+        print(f"{index:3} eid={win['system'].get('eventID'):>4} "
+              f"parent={unescape(data.get('parentImage') or data.get('parentProcessName') or '-')[-40:]:40} "
+              f"cmd={unescape(data.get('commandLine') or '-')[:90]}")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("events", type=Path, help="JSON Lines file with archive events")
     parser.add_argument("--list", action="store_true", help="list events and exit")
-    parser.add_argument("--pick", type=int, help="1-based index of the event to convert")
-    parser.add_argument("--out", type=Path, help="output sample file")
+    parser.add_argument("--pick", type=int, help="1-based index of the event for a flat sample")
+    parser.add_argument("--out", type=Path, help="output sample file for --pick")
     parser.add_argument("--note", default="Captured on a lab VM and reduced to the fields used by the rule tests",
                         help="text for the _note field")
+    parser.add_argument("--picks", help="comma-separated 1-based indexes for --logtest-out")
+    parser.add_argument("--logtest-out", type=Path, help="output file with one anonymized event per line")
     args = parser.parse_args(argv)
 
     events = load_events(args.events)
+
+    if args.logtest_out:
+        if not args.picks:
+            parser.error("--picks is required with --logtest-out")
+        indexes = [int(part) for part in args.picks.split(",")]
+        lines = [anonymize_full_log(events[i - 1]["full_log"]) for i in indexes]
+        args.logtest_out.parent.mkdir(parents=True, exist_ok=True)
+        args.logtest_out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {len(lines)} line(s) to {args.logtest_out}")
+        return 0
+
     if args.list or args.pick is None:
-        for index, event in enumerate(events, 1):
-            win = event["data"]["win"]
-            data = win["eventdata"]
-            print(f"{index:3} eid={win['system'].get('eventID'):>4} "
-                  f"parent={unescape(data.get('parentImage') or data.get('parentProcessName') or '-')[-40:]:40} "
-                  f"cmd={unescape(data.get('commandLine') or '-')[:90]}")
+        describe(events)
         return 0
 
     if args.out is None:

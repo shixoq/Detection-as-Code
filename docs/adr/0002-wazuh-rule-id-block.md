@@ -36,11 +36,18 @@ Sigma rules are identified by a UUID, Wazuh rules by an integer.
 - No collision with the SOCFortress set (blocks 100000-119999, 200000, 400000, 700000, 900000) or with the Wazuh
   ruleset at the time of writing. The block is outside the range Wazuh recommends; the manager already accepts IDs
   above 120000, so this is expected to work, and it is confirmed by loading the first rule.
-- Our rules can overlap with existing ones on the same event. Which of two overlapping rules produces the alert is not
-  assumed here; it is checked with `wazuh-logtest` for every detection and recorded in its write-up.
+- Our rules can overlap with existing ones on the same event. Which of two overlapping rules produces the alert is
+  checked for every detection by running the scenarios in the lab and reading `alerts.json`, and recorded in its
+  write-up. `wazuh-logtest` cannot be used for Windows events: it decodes them as plain JSON, so the Windows rules never
+  see them (see the write-up of the first detection).
+- Observed so far (one detection): when a built-in rule of a higher level and our rule both match, the built-in alert
+  stays; when the built-in match has a lower level, our alert replaces it. This is an inference, not a documented
+  guarantee of the engine.
 - An update of the third-party rule set could take IDs in 150000-159999. This is checked after each update.
 
-## Not verified
+## Verified and not verified
 
-- That `<info type="text">` is the right element for the Sigma UUID.
-- The behavior of overlapping rules (see above).
+- Verified: the manager loads rule 150001 with `<info type="text">` and the MITRE IDs T1059.001 and T1027.010, and the
+  rule fires (the first native rule, 2026-11-30). The manager accepts rule IDs in the 150000 block.
+- Not verified: that the engine always keeps the alert of the higher level when two rules match. One detection gives
+  three observations that agree with it, which is not enough to rely on.
