@@ -17,5 +17,20 @@
     </mitre>
     <info type="text">sigma_id: 0095d01a-d4fd-410c-93a9-d83e2577a1fc</info>
   </rule>
+  <!--
+    Sigma rule 524bf0a2-2262-460d-bfac-bef85ae50895: Scheduled Task Created With a Script Interpreter or a Public Folder Binary.
+    Child of the built-in rule 60228 (scheduled task created, level 4, Security event 4698).
+    Wazuh stores the task XML HTML-escaped (&amp;lt;/Command&amp;gt;), so the pattern allows 1 to 6 characters before
+    "/Command" instead of a literal angle bracket. Backslashes in paths can be doubled, hence the "+" quantifier.
+  -->
+  <rule id="150002" level="8">
+    <if_sid>60228</if_sid>
+    <field name="win.eventdata.taskContent" type="pcre2">(?i)(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32)\.exe.{1,6}/Command|\\+Users\\+Public\\+|\\+Windows\\+Temp\\+</field>
+    <description>Scheduled task created with a script interpreter or a program from a public folder</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <info type="text">sigma_id: 524bf0a2-2262-460d-bfac-bef85ae50895</info>
+  </rule>
 
 </group>

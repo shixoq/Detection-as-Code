@@ -1,0 +1,39 @@
+title: Scheduled Task Created With a Script Interpreter or a Public Folder Binary
+id: 524bf0a2-2262-460d-bfac-bef85ae50895
+status: experimental
+description: >
+    A scheduled task is created whose action starts a command interpreter or script host, or a program from a folder
+    that every user can write to. Scheduled tasks are a common way to keep access or to run code at a chosen time.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Detection-as-Code lab
+date: 2026-11-30
+tags:
+    - attack.execution
+    - attack.persistence
+    - attack.privilege-escalation
+    - attack.t1053.005
+logsource:
+    product: windows
+    service: security
+detection:
+    event:
+        EventID: 4698
+    selection_interpreter:
+        TaskContent|contains:
+            - 'cmd.exe</Command>'
+            - 'powershell.exe</Command>'
+            - 'pwsh.exe</Command>'
+            - 'wscript.exe</Command>'
+            - 'cscript.exe</Command>'
+            - 'mshta.exe</Command>'
+            - 'rundll32.exe</Command>'
+    selection_path:
+        TaskContent|contains:
+            - '\Users\Public\'
+            - '\Windows\Temp\'
+    condition: event and 1 of selection_*
+falsepositives:
+    - Installers and updaters that register tasks starting a script
+    - Administrator scripts that schedule maintenance through cmd.exe or PowerShell
+level: medium
