@@ -1,42 +1,58 @@
 #!/usr/bin/env python3
-"""Turn captured Wazuh archive events (Sysmon Event ID 1) into test inputs.
+"""Turn captured Wazuh archive events into test inputs.
+
+Supported events: Sysmon Event ID 1 (process creation) and Security Event ID 4698 (scheduled task created).
 
 Two outputs are supported:
 
-1. A flat sample for the Sigma tests (Sysmon field names such as Image and CommandLine):
+1. A flat sample for the Sigma tests (field names as in the Windows event):
      python scripts/wazuh_event_to_sample.py events.jsonl --list
      python scripts/wazuh_event_to_sample.py events.jsonl --pick 3 --out tests/samples/<id>/positive/name.json
 
-2. Anonymized input lines for wazuh-logtest, one event per line (the original agent event, field "full_log"):
+2. Anonymized input lines for a log test harness, one event per line (the original agent event, field "full_log"):
      python scripts/wazuh_event_to_sample.py events.jsonl --picks 3,6,10 --logtest-out tests/wazuh/name.jsonl
 
 events.jsonl holds one archives.json line per event, extracted on the manager.
-Flat samples keep only the fields listed in FIELDS. For logtest input, process and logon GUIDs are replaced with
-placeholders that stay consistent inside one event; the Sysmon provider GUID is a public constant and is kept.
+Flat samples keep only the fields listed in FIELD_MAPS. For logtest input, process and logon GUIDs and domain SIDs are
+replaced with placeholders that stay consistent inside one event; the Sysmon provider GUID is a public constant and
+is kept.
 """
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import sys
 from pathlib import Path
 
-# Wazuh eventdata key -> Sysmon/Sigma field name
-FIELDS = {
-    "utcTime": "UtcTime",
-    "image": "Image",
-    "originalFileName": "OriginalFileName",
-    "commandLine": "CommandLine",
-    "currentDirectory": "CurrentDirectory",
-    "user": "User",
-    "integrityLevel": "IntegrityLevel",
-    "parentImage": "ParentImage",
-    "parentCommandLine": "ParentCommandLine",
+# Wazuh eventdata key -> field name of the Windows event, per event ID
+FIELD_MAPS = {
+    "1": {
+        "utcTime": "UtcTime",
+        "image": "Image",
+        "originalFileName": "OriginalFileName",
+        "commandLine": "CommandLine",
+        "currentDirectory": "CurrentDirectory",
+        "user": "User",
+        "integrityLevel": "IntegrityLevel",
+        "parentImage": "ParentImage",
+        "parentCommandLine": "ParentCommandLine",
+    },
+    "4698": {
+        "subjectUserName": "SubjectUserName",
+        "subjectDomainName": "SubjectDomainName",
+        "taskName": "TaskName",
+        "taskContent": "TaskContent",
+    },
 }
+CHANNELS = {"1": "Sysmon", "4698": "Security"}
+# Values that Wazuh additionally HTML-escapes (the task XML)
+HTML_ESCAPED = {"taskContent"}
 
 SYSMON_PROVIDER_GUID = "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"
 GUID_RE = re.compile(r"\{[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}")
+DOMAIN_SID_RE = re.compile(r"S-1-5-21-\d+-\d+-\d+")
 
 
 def unescape(value: str) -> str:
@@ -59,20 +75,22 @@ def load_events(path: Path) -> list[dict]:
 def to_sample(event: dict, note: str) -> dict:
     win = event["data"]["win"]
     system, data = win["system"], win["eventdata"]
-    if system.get("eventID") != "1" or "Sysmon" not in system.get("channel", ""):
-        raise ValueError("only Sysmon Event ID 1 is supported")
-    sample = {"_note": note, "EventID": 1, "Channel": system["channel"]}
-    for source_key, field in FIELDS.items():
+    event_id = system.get("eventID")
+    if event_id not in FIELD_MAPS or CHANNELS[event_id] not in system.get("channel", ""):
+        raise ValueError("supported events: Sysmon event 1 and Security event 4698")
+    sample = {"_note": note, "EventID": int(event_id), "Channel": system["channel"]}
+    for source_key, field in FIELD_MAPS[event_id].items():
         if source_key in data:
-            sample[field] = unescape(data[source_key])
+            value = unescape(data[source_key])
+            sample[field] = html.unescape(value) if source_key in HTML_ESCAPED else value
     return sample
 
 
 def anonymize_full_log(full_log: str) -> str:
-    """Replace GUIDs with stable placeholders; the result is still the same single-line JSON."""
+    """Replace GUIDs and domain SIDs with stable placeholders; the result is still the same single-line JSON."""
     mapping: dict[str, str] = {}
 
-    def replace(match: re.Match) -> str:
+    def replace_guid(match: re.Match) -> str:
         guid = match.group(0)
         if guid.lower() == SYSMON_PROVIDER_GUID:
             return guid
@@ -80,16 +98,20 @@ def anonymize_full_log(full_log: str) -> str:
             mapping[guid] = "{00000000-0000-4000-8000-%012d}" % (len(mapping) + 1)
         return mapping[guid]
 
-    return GUID_RE.sub(replace, full_log)
+    return DOMAIN_SID_RE.sub("S-1-5-21-1111111111-2222222222-3333333333", GUID_RE.sub(replace_guid, full_log))
 
 
 def describe(events: list[dict]) -> None:
     for index, event in enumerate(events, 1):
         win = event["data"]["win"]
         data = win["eventdata"]
-        print(f"{index:3} eid={win['system'].get('eventID'):>4} "
-              f"parent={unescape(data.get('parentImage') or data.get('parentProcessName') or '-')[-40:]:40} "
-              f"cmd={unescape(data.get('commandLine') or '-')[:90]}")
+        event_id = win["system"].get("eventID")
+        if event_id == "4698":
+            detail = "task=" + unescape(data.get("taskName", "-"))
+        else:
+            detail = ("parent=" + unescape(data.get("parentImage") or "-")[-32:] + " cmd="
+                      + unescape(data.get("commandLine") or "-")[:70])
+        print(f"{index:3} eid={event_id:>4} {detail}")
 
 
 def main(argv=None) -> int:
