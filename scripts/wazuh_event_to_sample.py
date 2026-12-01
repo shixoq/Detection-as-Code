@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turn captured Wazuh archive events into test inputs.
 
-Supported events: Sysmon Event ID 1 (process creation) and Security Event ID 4698 (scheduled task created).
+Supported events: Sysmon Event ID 1 (process creation) and Security Event IDs 4698 (scheduled task created),
+4720 (user account created) and 4732 (member added to a local group).
 
 Two outputs are supported:
 
@@ -45,14 +46,30 @@ FIELD_MAPS = {
         "taskName": "TaskName",
         "taskContent": "TaskContent",
     },
+    "4720": {
+        "subjectUserName": "SubjectUserName",
+        "subjectDomainName": "SubjectDomainName",
+        "targetUserName": "TargetUserName",
+        "targetDomainName": "TargetDomainName",
+        "samAccountName": "SamAccountName",
+    },
+    "4732": {
+        "subjectUserName": "SubjectUserName",
+        "subjectDomainName": "SubjectDomainName",
+        "targetUserName": "TargetUserName",
+        "targetDomainName": "TargetDomainName",
+        "targetSid": "TargetSid",
+        "memberSid": "MemberSid",
+    },
 }
-CHANNELS = {"1": "Sysmon", "4698": "Security"}
+CHANNELS = {"1": "Sysmon", "4698": "Security", "4720": "Security", "4732": "Security"}
 # Values that Wazuh additionally HTML-escapes (the task XML)
 HTML_ESCAPED = {"taskContent"}
 
 SYSMON_PROVIDER_GUID = "{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"
 GUID_RE = re.compile(r"\{[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}")
 DOMAIN_SID_RE = re.compile(r"S-1-5-21-\d+-\d+-\d+")
+SID_PLACEHOLDER = "S-1-5-21-1111111111-2222222222-3333333333"
 
 
 def unescape(value: str) -> str:
@@ -77,12 +94,13 @@ def to_sample(event: dict, note: str) -> dict:
     system, data = win["system"], win["eventdata"]
     event_id = system.get("eventID")
     if event_id not in FIELD_MAPS or CHANNELS[event_id] not in system.get("channel", ""):
-        raise ValueError("supported events: Sysmon event 1 and Security event 4698")
+        raise ValueError("supported events: Sysmon 1 and Security 4698, 4720, 4732")
     sample = {"_note": note, "EventID": int(event_id), "Channel": system["channel"]}
     for source_key, field in FIELD_MAPS[event_id].items():
         if source_key in data:
             value = unescape(data[source_key])
-            sample[field] = html.unescape(value) if source_key in HTML_ESCAPED else value
+            value = html.unescape(value) if source_key in HTML_ESCAPED else value
+            sample[field] = DOMAIN_SID_RE.sub(SID_PLACEHOLDER, value)
     return sample
 
 
@@ -108,6 +126,9 @@ def describe(events: list[dict]) -> None:
         event_id = win["system"].get("eventID")
         if event_id == "4698":
             detail = "task=" + unescape(data.get("taskName", "-"))
+        elif event_id in ("4720", "4732"):
+            detail = ("target=" + unescape(data.get("targetUserName", "-")) + " sid=" + data.get("targetSid", "-")
+                      + " by=" + unescape(data.get("subjectUserName", "-")))
         else:
             detail = ("parent=" + unescape(data.get("parentImage") or "-")[-32:] + " cmd="
                       + unescape(data.get("commandLine") or "-")[:70])

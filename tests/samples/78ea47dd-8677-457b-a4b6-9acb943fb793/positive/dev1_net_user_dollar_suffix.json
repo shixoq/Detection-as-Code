@@ -1,0 +1,10 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 4720,
+  "Channel": "Security",
+  "SubjectUserName": "Administrator",
+  "SubjectDomainName": "LAB",
+  "TargetUserName": "dacuser3$",
+  "TargetDomainName": "WS-01",
+  "SamAccountName": "dacuser3$"
+}

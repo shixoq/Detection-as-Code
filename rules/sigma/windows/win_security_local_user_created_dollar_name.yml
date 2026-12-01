@@ -1,0 +1,25 @@
+title: Local User Account Created With a Dollar Sign Name
+id: 78ea47dd-8677-457b-a4b6-9acb943fb793
+status: experimental
+description: >
+    A local user account is created with a name that ends with a dollar sign. That ending is the naming convention of
+    computer accounts, and it is sometimes used to make a user account look like one. Legitimate local user
+    accounts rarely use it.
+references:
+    - https://attack.mitre.org/techniques/T1136/001/
+author: Detection-as-Code lab
+date: 2026-12-01
+tags:
+    - attack.persistence
+    - attack.t1136.001
+logsource:
+    product: windows
+    service: security
+detection:
+    selection:
+        EventID: 4720
+        SamAccountName|endswith: '$'
+    condition: selection
+falsepositives:
+    - Legacy software or scripts that create service accounts with a trailing dollar sign
+level: high
