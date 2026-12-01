@@ -32,5 +32,22 @@
     </mitre>
     <info type="text">sigma_id: 524bf0a2-2262-460d-bfac-bef85ae50895</info>
   </rule>
+  <!--
+    Sigma rule 78ea47dd-8677-457b-a4b6-9acb943fb793: Local User Account Created With a Dollar Sign Name.
+    Child of the built-in rule 60109 (user account enabled or created, level 8). The Wazuh rule is limited to event 4720,
+    because 60109 also covers event 4722 (account enabled).
+    The rule for adding a member to the Administrators group (Sigma rule e5be95ec-cdc5-4280-ab0f-e6f1b00eb097) has no
+    native counterpart: the built-in rule 60154 (level 12) already fires on that event.
+  -->
+  <rule id="150003" level="10">
+    <if_sid>60109</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <field name="win.eventdata.samAccountName" type="pcre2">\$$</field>
+    <description>Local user account created with a name that ends with a dollar sign</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <info type="text">sigma_id: 78ea47dd-8677-457b-a4b6-9acb943fb793</info>
+  </rule>
 
 </group>
