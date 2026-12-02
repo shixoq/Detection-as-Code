@@ -26,8 +26,11 @@ Event 4732 whose `TargetSid` is `S-1-5-32-544`. Rule file:
 `rules/sigma/windows/win_security_user_added_to_local_administrators.yml`.
 
 Wazuh: there is no native rule for this detection, on purpose. The built-in rule 60154 ("Administrators Group Changed",
-level 12) already fires on the same event, in the lab with the Russian group name as well. Its definition has not been
-read yet, so it is not known whether it matches by SID or by a list of group names.
+level 12) already fires on the same event. Its definition was read on the manager: it is a child of the rules for
+group membership events (60144 and 60145) and matches `win.eventdata.targetSid` against `^S-1-5-32-544$`, that is, by
+SID, so it does not depend on the language of the group name (confirmed by the Russian group name in the lab).
+Its MITRE tag is T1484 (domain policy modification), which does not describe adding a member to a local group;
+this project tags the behavior as T1098.
 
 Known limitations of this first version:
 

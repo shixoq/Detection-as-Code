@@ -31,7 +31,8 @@ Known limitations of this first version:
 - Only the dollar sign convention is checked. A hidden account with an ordinary name is not matched.
 - It is a naming heuristic: it says nothing about the rights of the account. The detection of an account that is added
   to the Administrators group is a separate rule.
-- The rule has a single positive scenario in the lab so far (see below).
+- The rule has three positive scenarios in the lab (two creation methods and a mixed-case name), all with the same
+  trailing dollar sign.
 
 ## ATT&CK mapping
 
@@ -45,18 +46,38 @@ deleted right after the capture.
 | Scenario | Account | How it was created |
 |---|---|---|
 | dev1 | `dacuser3$` | `net user dacuser3$ <password> /add` |
-| controls | `dacuser1`, `dacuser2`, `dacbenign1`, `dacbenign2` | `net user` and `New-LocalUser`, ordinary names |
+| dev2 | `dachidden1$` | `net user`, second run with the native rule deployed |
+| dev3 | `dachidden2$` | `New-LocalUser`, second run |
+| dev4 | `DacHidden3$` (mixed case) | `net user`, second run |
+| controls | `dacuser1`, `dacuser2`, `dacbenign1`, `dacbenign2`, `dacplain1` | `net user` and `New-LocalUser`, ordinary names |
 
 ## Result
 
-Samples: `tests/samples/78ea47dd-8677-457b-a4b6-9acb943fb793/positive/` (1 file) and `negative/` (4 files), produced
-from the lab events by `scripts/wazuh_event_to_sample.py`. More positive scenarios (for example a hidden name created
-with `New-LocalUser`) should be added.
+Samples: `tests/samples/78ea47dd-8677-457b-a4b6-9acb943fb793/positive/` (3 files: `net user`, `New-LocalUser`, mixed
+case) and `negative/` (5 files: ordinary account names created with `net user` and `New-LocalUser`), produced from the
+lab events by `scripts/wazuh_event_to_sample.py`.
 
 Alerts that Wazuh already produced (observed on 2026-12-01): rule 60109, level 8, "User account enabled or created" on
 all five creations, including the one with a dollar sign. Nothing distinguishes it from the others.
 
-The results with the native rule 150003 deployed are not recorded yet.
+### With rule 150003 deployed (alerts.json, 2026-12-01)
+
+| Account | Created with | Final alert |
+|---|---|---|
+| `dachidden1$` | `net user` | 150003, level 10 |
+| `dachidden2$` | `New-LocalUser` | 150003, level 10 |
+| `DacHidden3$` | `net user`, mixed case | 150003, level 10 |
+| `dacplain1` (control) | `net user` | 60109, level 8 (150003 does not fire) |
+
+The three hidden names raise the native alert for both creation methods and regardless of case, and the ordinary
+account keeps the generic alert. This matches the prediction made before the run. The first scenario (`dacuser3$`,
+captured before the rule was deployed) ended with 60109, level 8, like the ordinary accounts.
+
+How it was tested: by running the scenarios on WS-01 and reading `alerts.json` (see the write-up of the encoded
+PowerShell detection for why `wazuh-logtest` is not used).
+
+Built-in rule definitions read on the manager: 60109 is a child of 60103, matches event IDs 624, 626, 4720 and 4722,
+and carries the MITRE tag T1098. Rule 150003 is limited to event 4720 for that reason.
 
 ## False positives and exclusions
 
