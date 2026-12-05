@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 08:24:14.735",
+  "SourceImage": "C:\\Windows\\system32\\svchost.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1000",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4a4|C:\\Windows\\System32\\KERNELBASE.dll+6f646|c:\\windows\\system32\\lsm.dll+e788|c:\\windows\\system32\\lsm.dll+118a8|C:\\Windows\\System32\\RPCRT4.dll+7b583|C:\\Windows\\System32\\RPCRT4.dll+de77b|C:\\Windows\\System32\\RPCRT4.dll+5beac|C:\\Windows\\System32\\RPCRT4.dll+591b8|C:\\Windows\\System32\\RPCRT4.dll+3a3d6|C:\\Windows\\System32\\RPCRT4.dll+39d28|C:\\Windows\\System32\\RPCRT4.dll+474ef|C:\\Windows\\System32\\RPCRT4.dll+468f8|C:\\Windows\\System32\\RPCRT4.dll+45ee1|C:\\Windows\\System32\\RPCRT4.dll+4594e|C:\\Windows\\System32\\RPCRT4.dll+4a062|C:\\Windows\\SYSTEM32\\ntdll.dll+20330|C:\\Windows\\SYSTEM32\\ntdll.dll+52f86|C:\\Windows\\System32\\KERNEL32.DLL+17344|C:\\Windows\\SYSTEM32\\ntdll.dll+526b1",
+  "SourceUser": "NT AUTHORITY\\СИСТЕМА",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

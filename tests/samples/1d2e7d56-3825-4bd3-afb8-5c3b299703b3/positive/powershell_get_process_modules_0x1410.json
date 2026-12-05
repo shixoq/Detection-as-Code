@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 13:31:23.435",
+  "SourceImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1410",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4a4|C:\\Windows\\System32\\KERNELBASE.dll+308ee|C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System\\7497aebfb6ef3f9995d6359fb147361f\\System.ni.dll+382da0|C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System\\7497aebfb6ef3f9995d6359fb147361f\\System.ni.dll+2fb1ae|C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System\\7497aebfb6ef3f9995d6359fb147361f\\System.ni.dll+2fa5ef|C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System\\7497aebfb6ef3f9995d6359fb147361f\\System.ni.dll+2b8465|C:\\Windows\\assembly\\NativeImages_v4.0.30319_64\\System\\7497aebfb6ef3f9995d6359fb147361f\\System.ni.dll+2c4824|UNKNOWN(00007FFF2A192D71)",
+  "SourceUser": "LAB\\Administrator",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

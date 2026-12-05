@@ -98,7 +98,9 @@ Observations:
 - dev1 and dev2: rule 150001 replaced the weaker alerts 92027 (level 4) and 92032 (level 3).
 - dev3: the built-in rule 92057 (level 12) stayed the final alert although 150001 also matches. These three results are
   consistent with "the matching rule with the higher level becomes the alert" and not with "the first or the last
-  loaded file wins". This is an inference from three observations, not a confirmed rule of the engine.
+  loaded file wins". This is an inference from three observations, not a confirmed rule of the engine. A different
+  case was seen later (LSASS detection): a child rule (`if_sid`) replaced its parent although its level was lower
+  (rule 900115 at level 5 over 92900 at level 12), so the level does not decide between a parent and its child.
 - The control commands and the interactive window do not trigger 150001.
 
 How it was tested: `wazuh-logtest` could not be used. Through both the command line tool and the API (with

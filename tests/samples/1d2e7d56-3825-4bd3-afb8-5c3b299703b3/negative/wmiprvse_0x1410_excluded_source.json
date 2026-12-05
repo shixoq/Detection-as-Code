@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 08:24:15.360",
+  "SourceImage": "C:\\Windows\\system32\\wbem\\wmiprvse.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1410",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4a4|C:\\Windows\\System32\\KERNELBASE.dll+308ee|C:\\Windows\\system32\\wbem\\cimwin32.dll+f5ce|C:\\Windows\\system32\\wbem\\cimwin32.dll+fc45|C:\\Windows\\SYSTEM32\\framedynos.dll+5ae2|C:\\Windows\\SYSTEM32\\framedynos.dll+7309|C:\\Windows\\system32\\wbem\\wmiprvse.exe+906c|C:\\Windows\\system32\\wbem\\wmiprvse.exe+8cc3|C:\\Windows\\System32\\RPCRT4.dll+7b583|C:\\Windows\\System32\\RPCRT4.dll+7a356|C:\\Windows\\System32\\RPCRT4.dll+1e1ca|C:\\Windows\\System32\\combase.dll+b5f9c|C:\\Windows\\System32\\RPCRT4.dll+5a77b|C:\\Windows\\System32\\combase.dll+8bae3|C:\\Windows\\System32\\combase.dll+8b86e|C:\\Windows\\System32\\combase.dll+baaf6|C:\\Windows\\System32\\combase.dll+31283|C:\\Windows\\System32\\combase.dll+b138d|C:\\Windows\\System32\\combase.dll+25036|C:\\Windows\\System32\\combase.dll+fb7bc|C:\\Windows\\System32\\combase.dll+26ff9|C:\\Windows\\System32\\RPCRT4.dll+591b8|C:\\Windows\\System32\\RPCRT4.dll+3a3d6|C:\\Windows\\System32\\RPCRT4.dll+3a006",
+  "SourceUser": "NT AUTHORITY\\NETWORK SERVICE",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

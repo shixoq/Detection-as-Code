@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 08:24:15.376",
+  "SourceImage": "C:\\Windows\\system32\\tasklist.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1410",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4a4|C:\\Windows\\System32\\KERNELBASE.dll+308ee|C:\\Windows\\system32\\tasklist.exe+4cbb|C:\\Windows\\system32\\tasklist.exe+4967|C:\\Windows\\system32\\tasklist.exe+3981|C:\\Windows\\system32\\tasklist.exe+3539|C:\\Windows\\system32\\tasklist.exe+5e0e|C:\\Windows\\system32\\tasklist.exe+11f9d|C:\\Windows\\System32\\KERNEL32.DLL+17344|C:\\Windows\\SYSTEM32\\ntdll.dll+526b1",
+  "SourceUser": "LAB\\Administrator",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

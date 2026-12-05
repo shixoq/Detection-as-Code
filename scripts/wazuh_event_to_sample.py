@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Turn captured Wazuh archive events into test inputs.
 
-Supported events: Sysmon Event ID 1 (process creation) and Security Event IDs 4698 (scheduled task created),
-4720 (user account created) and 4732 (member added to a local group).
+Supported events: Sysmon Event IDs 1 (process creation) and 10 (process access), and Security Event IDs 4698
+(scheduled task created), 4720 (user account created) and 4732 (member added to a local group).
 
 Two outputs are supported:
 
@@ -46,6 +46,15 @@ FIELD_MAPS = {
         "taskName": "TaskName",
         "taskContent": "TaskContent",
     },
+    "10": {
+        "utcTime": "UtcTime",
+        "sourceImage": "SourceImage",
+        "targetImage": "TargetImage",
+        "grantedAccess": "GrantedAccess",
+        "callTrace": "CallTrace",
+        "sourceUser": "SourceUser",
+        "targetUser": "TargetUser",
+    },
     "4720": {
         "subjectUserName": "SubjectUserName",
         "subjectDomainName": "SubjectDomainName",
@@ -62,7 +71,7 @@ FIELD_MAPS = {
         "memberSid": "MemberSid",
     },
 }
-CHANNELS = {"1": "Sysmon", "4698": "Security", "4720": "Security", "4732": "Security"}
+CHANNELS = {"1": "Sysmon", "10": "Sysmon", "4698": "Security", "4720": "Security", "4732": "Security"}
 # Values that Wazuh additionally HTML-escapes (the task XML)
 HTML_ESCAPED = {"taskContent"}
 
@@ -126,6 +135,8 @@ def describe(events: list[dict]) -> None:
         event_id = win["system"].get("eventID")
         if event_id == "4698":
             detail = "task=" + unescape(data.get("taskName", "-"))
+        elif event_id == "10":
+            detail = ("source=" + unescape(data.get("sourceImage", "-"))[-44:] + " access=" + data.get("grantedAccess", "-"))
         elif event_id in ("4720", "4732"):
             detail = ("target=" + unescape(data.get("targetUserName", "-")) + " sid=" + data.get("targetSid", "-")
                       + " by=" + unescape(data.get("subjectUserName", "-")))
