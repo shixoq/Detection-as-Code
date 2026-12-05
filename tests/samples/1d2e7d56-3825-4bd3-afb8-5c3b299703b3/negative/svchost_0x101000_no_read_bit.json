@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 13:31:25.950",
+  "SourceImage": "C:\\Windows\\system32\\svchost.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x101000",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9e0b4|C:\\Windows\\System32\\RPCRT4.dll+4f064|C:\\Windows\\System32\\combase.dll+c8b6c|c:\\windows\\system32\\tokenbroker.dll+1e13e|c:\\windows\\system32\\tokenbroker.dll+1d8d8|c:\\windows\\system32\\tokenbroker.dll+22fc3|c:\\windows\\system32\\tokenbroker.dll+2a49b|C:\\Windows\\System32\\RPCRT4.dll+7b583|C:\\Windows\\System32\\RPCRT4.dll+7a356|C:\\Windows\\System32\\RPCRT4.dll+1e1ca|C:\\Windows\\System32\\RPCRT4.dll+1d494|C:\\Windows\\System32\\combase.dll+b5f6c|C:\\Windows\\System32\\RPCRT4.dll+5a77b|C:\\Windows\\System32\\combase.dll+8bae3|C:\\Windows\\System32\\combase.dll+8b86e|C:\\Windows\\System32\\combase.dll+96124|C:\\Windows\\System32\\combase.dll+91296|C:\\Windows\\System32\\combase.dll+31283|C:\\Windows\\System32\\combase.dll+c8214|C:\\Windows\\System32\\combase.dll+b138d|C:\\Windows\\System32\\combase.dll+25036|C:\\Windows\\System32\\combase.dll+fb7bc|C:\\Windows\\System32\\combase.dll+26ff9|C:\\Windows\\System32\\RPCRT4.dll+591b8",
+  "SourceUser": "NT AUTHORITY\\СИСТЕМА",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

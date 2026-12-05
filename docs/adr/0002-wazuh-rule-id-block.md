@@ -40,14 +40,18 @@ Sigma rules are identified by a UUID, Wazuh rules by an integer.
   checked for every detection by running the scenarios in the lab and reading `alerts.json`, and recorded in its
   write-up. `wazuh-logtest` cannot be used for Windows events: it decodes them as plain JSON, so the Windows rules never
   see them (see the write-up of the first detection).
-- Observed so far (one detection): when a built-in rule of a higher level and our rule both match, the built-in alert
-  stays; when the built-in match has a lower level, our alert replaces it. This is an inference, not a documented
-  guarantee of the engine.
+- Observed so far: among sibling rules (all children of the same group or rule) the alert of the higher level was
+  kept in three cases of the encoded PowerShell detection: our level 8 replaced built-in alerts of level 4 and 3, and a
+  built-in level 12 alert stayed over our level 8. A child rule (`if_sid`) replaces the alert of its parent even when
+  its level is lower: the third-party rule 900115 (`<if_sid>92900</if_sid>`, level 5) was the final alert for Defender
+  events that also matched the built-in rule 92900 (level 12). These are inferences from observations, not documented
+  guarantees of the engine.
 - An update of the third-party rule set could take IDs in 150000-159999. This is checked after each update.
 
 ## Verified and not verified
 
 - Verified: the manager loads rule 150001 with `<info type="text">` and the MITRE IDs T1059.001 and T1027.010, and the
   rule fires (the first native rule, 2026-11-30). The manager accepts rule IDs in the 150000 block.
-- Not verified: that the engine always keeps the alert of the higher level when two rules match. One detection gives
-  three observations that agree with it, which is not enough to rely on.
+- Not verified: how the engine chooses among sibling rules. The higher level won in all three observed cases, which is
+  not enough to rely on; the parent and child case was confirmed from the definition of rule 900115, but only for
+  that rule.

@@ -5,7 +5,7 @@
 Detections as code: hypothesis, rule, testing on real lab events, false-positive analysis,
 CI validation, and MITRE ATT&CK coverage mapping.
 
-> **Status:** work in progress (stage 1, CI skeleton). The tables below are filled in as stages are completed.
+> **Status:** work in progress (stage 2 done, Windows host detections). The tables below are filled in as stages are completed.
 
 ## About
 
@@ -53,8 +53,21 @@ eval/          scenarios and results of the quality evaluation
 infra/         compose files, Wazuh notes, Ansible (no secrets)
 rules/         Sigma, Wazuh, and Suricata rules
 scripts/       metadata checks, Navigator layer generation
-tests/         event samples, wazuh-logtest results, pcaps, test runner
+tests/         event samples, Wazuh test inputs, pcaps, test runner
 ```
+
+## Detections
+
+First versions of the Windows host detections (stage 2). They were tuned on the lab scenarios only, and no evaluation
+on unseen scenarios has been done yet (stage 6).
+
+| Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
+|---|---|---|---|---|
+| PowerShell encoded command | T1059.001, T1027.010 | `proc_creation_win_powershell_encoded_command.yml` | 150001 | [write-up](docs/detections/powershell-encoded-command.md) |
+| Scheduled task with an interpreter or a public folder binary | T1053.005 | `win_security_scheduled_task_suspicious_action.yml` | 150002 | [write-up](docs/detections/scheduled-task-creation.md) |
+| User added to the local Administrators group | T1098 | `win_security_user_added_to_local_administrators.yml` | none (built-in rule 60154 covers it) | [write-up](docs/detections/user-added-to-local-administrators.md) |
+| Local user created with a dollar sign name | T1136.001 | `win_security_local_user_created_dollar_name.yml` | 150003 | [write-up](docs/detections/hidden-local-account-creation.md) |
+| LSASS memory read by an unexpected process | T1003.001 | `proc_access_win_lsass_memory_read.yml` | 150004 | [write-up](docs/detections/lsass-memory-read.md) |
 
 ## MITRE ATT&CK coverage
 

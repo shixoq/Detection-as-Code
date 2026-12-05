@@ -1,0 +1,4 @@
+<ProcessAccess onmatch="include">
+    <!-- Detection-as-Code: log every access to lsass.exe. Excludes are added after a baseline has been collected. -->
+    <TargetImage name="technique_id=T1003.001,technique_name=LSASS Memory" condition="end with">\lsass.exe</TargetImage>
+</ProcessAccess>

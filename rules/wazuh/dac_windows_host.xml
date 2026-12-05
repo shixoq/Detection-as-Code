@@ -49,5 +49,23 @@
     </mitre>
     <info type="text">sigma_id: 78ea47dd-8677-457b-a4b6-9acb943fb793</info>
   </rule>
+  <!--
+    Sigma rule 1d2e7d56-3825-4bd3-afb8-5c3b299703b3: LSASS Memory Read Access From an Unexpected Process.
+    Sysmon event 10 (process access) must be enabled for lsass.exe, see infra/sysmon/.
+    The built-in rule 92900 (level 12) looks for the substrings 0x1010 and 0x40 in the access mask, which also matches
+    masks such as 0x101000 that have no read bit; this rule tests the read bit (0x10) itself: the second hex digit from
+    the end is odd. Known sources are excluded by their full path, backslashes can be doubled ("+" quantifier).
+  -->
+  <rule id="150004" level="10">
+    <if_group>sysmon_event_10</if_group>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\+lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">^0x[0-9a-fA-F]*[13579bdfBDF][0-9a-fA-F]$</field>
+    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)^C:\\+ProgramData\\+Microsoft\\+Windows Defender\\+.+\\+MsMpEng\.exe$|^C:\\+Windows\\+System32\\+wbem\\+WmiPrvSE\.exe$|^C:\\+Program Files \(x86\)\\+ossec-agent\\+wazuh-agent\.exe$</field>
+    <description>LSASS memory read by $(win.eventdata.sourceImage) with access $(win.eventdata.grantedAccess)</description>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <info type="text">sigma_id: 1d2e7d56-3825-4bd3-afb8-5c3b299703b3</info>
+  </rule>
 
 </group>

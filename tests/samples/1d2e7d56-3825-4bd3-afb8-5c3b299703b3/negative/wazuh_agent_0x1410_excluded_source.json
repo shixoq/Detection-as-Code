@@ -1,0 +1,12 @@
+{
+  "_note": "Captured on a lab VM and reduced to the fields used by the rule tests",
+  "EventID": 10,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-03 13:28:42.132",
+  "SourceImage": "C:\\Program Files (x86)\\ossec-agent\\wazuh-agent.exe",
+  "TargetImage": "C:\\Windows\\system32\\lsass.exe",
+  "GrantedAccess": "0x1410",
+  "CallTrace": "C:\\Windows\\SYSTEM32\\ntdll.dll+9d4a4|C:\\Windows\\System32\\wow64.dll+10a15|C:\\Windows\\System32\\wow64.dll+90da|C:\\Windows\\System32\\wow64cpu.dll+17c3|C:\\Windows\\System32\\wow64cpu.dll+11b9|C:\\Windows\\System32\\wow64.dll+3989|C:\\Windows\\System32\\wow64.dll+337d|C:\\Windows\\SYSTEM32\\ntdll.dll+75059|C:\\Windows\\SYSTEM32\\ntdll.dll+74c43|C:\\Windows\\SYSTEM32\\ntdll.dll+74bee|C:\\Windows\\SYSTEM32\\ntdll.dll+72e0c(wow64)|C:\\Windows\\System32\\KERNELBASE.dll+119278(wow64)|C:\\Program Files (x86)\\ossec-agent\\sysinfo.dll+1cd00(wow64)|C:\\Program Files (x86)\\ossec-agent\\sysinfo.dll+1db21(wow64)|C:\\Program Files (x86)\\ossec-agent\\sysinfo.dll+f085(wow64)|C:\\Program Files (x86)\\ossec-agent\\syscollector.dll+10e9d(wow64)|C:\\Program Files (x86)\\ossec-agent\\syscollector.dll+11139(wow64)|C:\\Program Files (x86)\\ossec-agent\\syscollector.dll+113f9(wow64)",
+  "SourceUser": "NT AUTHORITY\\СИСТЕМА",
+  "TargetUser": "NT AUTHORITY\\СИСТЕМА"
+}

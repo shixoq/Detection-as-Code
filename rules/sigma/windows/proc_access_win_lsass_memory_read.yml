@@ -1,0 +1,33 @@
+title: LSASS Memory Read Access From an Unexpected Process
+id: 1d2e7d56-3825-4bd3-afb8-5c3b299703b3
+status: experimental
+description: >
+    A process opens lsass.exe with access rights that include reading memory (PROCESS_VM_READ, bit 0x10).
+    Credential dumping tools do this to copy credentials out of LSASS. Windows components and the antivirus engine do
+    it as well, so the sources seen in the lab as normal are excluded.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Detection-as-Code lab
+date: 2026-12-02
+tags:
+    - attack.credential-access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|re: '^0x[0-9a-fA-F]*[13579bdfBDF][0-9a-fA-F]$'
+    filter_defender:
+        SourceImage|startswith: 'C:\ProgramData\Microsoft\Windows Defender\'
+        SourceImage|endswith: '\MsMpEng.exe'
+    filter_wmi:
+        SourceImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+    filter_wazuh_agent:
+        SourceImage: 'C:\Program Files (x86)\ossec-agent\wazuh-agent.exe'
+    condition: selection and not 1 of filter_*
+falsepositives:
+    - Administrative tools that list the modules of LSASS, for example tasklist /m
+    - Security products and monitoring agents other than Microsoft Defender and the Wazuh agent
+level: high
