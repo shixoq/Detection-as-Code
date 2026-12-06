@@ -21,6 +21,7 @@ The decision to run the manager in the VM instead of on the server is recorded i
 | | clean system (before Docker) | `free -h` | not captured | not captured |
 | | after Docker | `free -h` | not captured | not captured |
 | 2026-11-27 | idle: Wazuh agent, auditd, fail2ban, Tailscale, Docker without containers | `free -h` | used 613 MiB, buff/cache 717 MiB, free 5.9 GiB | available 6.4 GiB of 7.0 GiB, swap 0 of 4.0 GiB |
+| 2026-12-05 | idle: same services, longer uptime, no application containers | `free -h` | used 699 MiB, buff/cache 1.7 GiB, free 4.9 GiB | available 6.3 GiB of 7.0 GiB, swap not captured |
 
 Empty cells mean the measurement was not taken, not that the value is zero.
 

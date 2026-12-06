@@ -26,8 +26,9 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
   are developed and alerts are reviewed. While it is off, agents buffer events and deliver them after it is back up.
   The decision and its limits are recorded in
   [`docs/adr/0001-wazuh-allinone-in-vm.md`](docs/adr/0001-wazuh-allinone-in-vm.md).
-- **Server** (Ubuntu Server 26.04.1, 8 GB RAM, runs 24/7): Wazuh agent, auditd, and Docker services added over
-  time (AdGuard Home and others). Access is via SSH keys over Tailscale only, with no port forwarding.
+- **Server** (Ubuntu Server 26.04.1, 8 GB RAM, powered on when needed): Wazuh agent, auditd, fail2ban and Docker.
+  No application services are installed (see [`docs/adr/0003-no-adguard-samba.md`](docs/adr/0003-no-adguard-samba.md)).
+  Access is via SSH keys over Tailscale only, with no port forwarding.
   The agent reaches the manager through Tailscale installed inside the Wazuh VM.
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
