@@ -1,0 +1,24 @@
+<!--
+  Native Wazuh rules for Linux server detections of the Detection-as-Code project.
+  ID block 151000-151999, see docs/adr/0002-wazuh-rule-id-block.md.
+  Deployed to /var/ossec/etc/rules/dac_linux_server.xml on the manager.
+-->
+<group name="dac,linux,sshd,">
+
+  <!--
+    Repeated failed SSH logins of a valid user from one source address.
+    Built-in rule 5762 (level 4) fires on every "Connection reset by authenticating user ... [preauth]" event, but nothing
+    correlates the events; built-in rule 5712 only covers users that do not exist.
+    Write-up: docs/detections/ssh-repeated-failed-logins.md
+  -->
+  <rule id="151001" level="10" frequency="5" timeframe="120" ignore="300">
+    <if_matched_sid>5762</if_matched_sid>
+    <same_srcip />
+    <description>SSH: repeated failed authentication of a valid user from one source address</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <info type="text">writeup: docs/detections/ssh-repeated-failed-logins.md</info>
+  </rule>
+
+</group>
