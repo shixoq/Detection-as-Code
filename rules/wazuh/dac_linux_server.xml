@@ -38,4 +38,21 @@
     <info type="text">writeup: docs/detections/ssh-repeated-failed-logins.md</info>
   </rule>
 
+  <!--
+    A write or attribute change to the server account's SSH authorized_keys file.
+    The built-in rules 80781 and 80787 cover audit watch writes and attribute changes for files; this rule narrows
+    those events to the exact authorized_keys path.
+    Write-up: docs/detections/authorized-keys-modification.md
+  -->
+  <rule id="151003" level="10">
+    <if_sid>80781,80787</if_sid>
+    <field name="audit.file.name" type="pcre2">^/home/server/\.ssh/authorized_keys$</field>
+    <description>Linux: SSH authorized_keys file modified</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>audit,authorized_keys,</group>
+    <info type="text">writeup: docs/detections/authorized-keys-modification.md</info>
+  </rule>
+
 </group>
