@@ -5,7 +5,7 @@
 Detections as code: hypothesis, rule, testing on real lab events, false-positive analysis,
 CI validation, and MITRE ATT&CK coverage mapping.
 
-> **Status:** work in progress (stage 2 done, Windows host detections). The tables below are filled in as stages are completed.
+> **Status:** work in progress (stage 2 done; stage 3 Linux detections in progress). The tables below are filled in as stages are completed.
 
 ## About
 
@@ -59,8 +59,8 @@ tests/         event samples, Wazuh test inputs, pcaps, test runner
 
 ## Detections
 
-First versions of the Windows host detections (stage 2). They were tuned on the lab scenarios only, and no evaluation
-on unseen scenarios has been done yet (stage 6).
+The Windows host detections from stage 2 and the first Linux SSH detection from stage 3. They were tuned on the lab
+scenarios only, and no evaluation on unseen scenarios has been done yet (stage 6).
 
 | Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ on unseen scenarios has been done yet (stage 6).
 | User added to the local Administrators group | T1098 | `win_security_user_added_to_local_administrators.yml` | none (built-in rule 60154 covers it) | [write-up](docs/detections/user-added-to-local-administrators.md) |
 | Local user created with a dollar sign name | T1136.001 | `win_security_local_user_created_dollar_name.yml` | 150003 | [write-up](docs/detections/hidden-local-account-creation.md) |
 | LSASS memory read by an unexpected process | T1003.001 | `proc_access_win_lsass_memory_read.yml` | 150004 | [write-up](docs/detections/lsass-memory-read.md) |
+| Repeated SSH failures followed by a successful login | T1110, T1078 | none (native Wazuh rules 151001, 151002) | 151001, 151002 | [write-up](docs/detections/ssh-repeated-failed-logins.md) |
 
 ## MITRE ATT&CK coverage
 

@@ -3,10 +3,11 @@
 
 Run it on the Wazuh manager (the API listens on localhost:55000).
 
-  python3 wazuh_logtest.py events.jsonl
-  python3 wazuh_logtest.py events.jsonl --print-requests
+  python3 wazuh_logtest.py events.txt
+  python3 wazuh_logtest.py events.txt --print-requests
 
-events.jsonl holds one original agent event (a JSON line) per line, for example tests/wazuh/*.jsonl.
+The events file holds one original event per line. It can contain JSON lines or raw syslog/audit lines, for example
+files in tests/wazuh/.
 The script asks for the API user name and password and does not store them.
 --print-requests prints one ready request body per line instead of calling the API, so the bodies can be pasted
 into the dashboard API console (PUT /logtest) when no API credentials are at hand.
