@@ -39,6 +39,8 @@ sigma-out/
 converted/
 build/
 dist/
+logtest-negative.txt
+logtest-positive.txt
 
 # python
 __pycache__/
