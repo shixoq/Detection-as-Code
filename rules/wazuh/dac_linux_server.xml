@@ -21,4 +21,21 @@
     <info type="text">writeup: docs/detections/ssh-repeated-failed-logins.md</info>
   </rule>
 
+  <!--
+    Successful SSH authentication after the repeated-failure alert from the same source.
+    Wazuh's frequency value includes the current event, so frequency="2" requires one earlier 151001 alert and this
+    successful-login event within the timeframe.
+  -->
+  <rule id="151002" level="12" frequency="2" timeframe="300" ignore="300">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>151001</if_matched_sid>
+    <same_srcip />
+    <description>SSH: successful authentication after repeated failures from the same source address</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1078</id>
+    </mitre>
+    <info type="text">writeup: docs/detections/ssh-repeated-failed-logins.md</info>
+  </rule>
+
 </group>

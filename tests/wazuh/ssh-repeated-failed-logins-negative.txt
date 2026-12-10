@@ -1,0 +1,10 @@
+Dec 10 12:10:01 server sshd[2001]: Connection reset by authenticating user server 192.0.2.45 port 50101 [preauth]
+Dec 10 12:10:02 server sshd[2002]: Connection reset by authenticating user server 192.0.2.45 port 50102 [preauth]
+Dec 10 12:10:03 server sshd[2003]: Connection reset by authenticating user server 192.0.2.45 port 50103 [preauth]
+Dec 10 12:10:20 server sshd[2004]: Accepted publickey for server from 192.0.2.45 port 50104 ssh2
+Dec 10 12:11:01 server sshd[2011]: Connection reset by authenticating user server 192.0.2.46 port 50201 [preauth]
+Dec 10 12:11:02 server sshd[2012]: Connection reset by authenticating user server 192.0.2.46 port 50202 [preauth]
+Dec 10 12:11:03 server sshd[2013]: Connection reset by authenticating user server 192.0.2.46 port 50203 [preauth]
+Dec 10 12:11:04 server sshd[2014]: Connection reset by authenticating user server 192.0.2.46 port 50204 [preauth]
+Dec 10 12:11:05 server sshd[2015]: Connection reset by authenticating user server 192.0.2.46 port 50205 [preauth]
+Dec 10 12:11:20 server sshd[2016]: Accepted publickey for server from 192.0.2.47 port 50206 ssh2

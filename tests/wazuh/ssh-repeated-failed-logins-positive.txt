@@ -1,0 +1,6 @@
+Dec 10 12:00:01 server sshd[1001]: Connection reset by authenticating user server 192.0.2.44 port 50001 [preauth]
+Dec 10 12:00:02 server sshd[1002]: Connection reset by authenticating user server 192.0.2.44 port 50002 [preauth]
+Dec 10 12:00:03 server sshd[1003]: Connection reset by authenticating user server 192.0.2.44 port 50003 [preauth]
+Dec 10 12:00:04 server sshd[1004]: Connection reset by authenticating user server 192.0.2.44 port 50004 [preauth]
+Dec 10 12:00:05 server sshd[1005]: Connection reset by authenticating user server 192.0.2.44 port 50005 [preauth]
+Dec 10 12:00:20 server sshd[1006]: Accepted publickey for server from 192.0.2.44 port 50006 ssh2
