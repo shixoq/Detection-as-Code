@@ -59,8 +59,8 @@ tests/         event samples, Wazuh test inputs, pcaps, test runner
 
 ## Detections
 
-The Windows host detections from stage 2 and Linux detections from stage 3. The SSH correlation and the auditd
-`authorized_keys` detection were validated live; no evaluation on unseen scenarios has been done yet (stage 6).
+The Windows host detections from stage 2 and Linux detections from stage 3. SSH, `authorized_keys`, and sudoers audit
+detections were validated live; no evaluation on unseen scenarios has been done yet (stage 6).
 
 | Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
 |---|---|---|---|---|
@@ -71,6 +71,7 @@ The Windows host detections from stage 2 and Linux detections from stage 3. The 
 | LSASS memory read by an unexpected process | T1003.001 | `proc_access_win_lsass_memory_read.yml` | 150004 | [write-up](docs/detections/lsass-memory-read.md) |
 | Repeated SSH failures followed by a successful login | T1110, T1078 | none (native Wazuh rules 151001, 151002) | 151001, 151002 | [write-up](docs/detections/ssh-repeated-failed-logins.md) |
 | SSH `authorized_keys` modified | T1098.004 | none (native Wazuh rule) | 151003 | [write-up](docs/detections/authorized-keys-modification.md) |
+| Sudoers configuration modified | T1548.003 | none (native Wazuh rule) | 151004 | [write-up](docs/detections/sudoers-modification.md) |
 
 ## MITRE ATT&CK coverage
 
