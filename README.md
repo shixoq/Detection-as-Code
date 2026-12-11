@@ -5,7 +5,8 @@
 Detections as code: hypothesis, rule, testing on real lab events, false-positive analysis,
 CI validation, and MITRE ATT&CK coverage mapping.
 
-> **Status:** work in progress (stage 2 done; stage 3 Linux detections in progress). The tables below are filled in as stages are completed.
+> **Status:** work in progress. Windows and Linux detections are implemented and lab-tested;
+> next is stage 4 (Suricata network detections, including anomalous DNS).
 
 ## About
 
@@ -32,7 +33,7 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
   The agent reaches the manager through Tailscale installed inside the Wazuh VM.
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
-- **Suricata**: network detections (DNS, User-Agent), validated with `suricata -T` and pcap replay.
+- **Suricata** (planned, stage 4): network detections (DNS, User-Agent), to be validated with `suricata -T` and pcap replay.
 
 Detections are not claimed to run around the clock: events are only collected and alerts raised while the Wazuh VM
 is running. Resource usage is tracked in `docs/capacity.md`.
@@ -61,6 +62,11 @@ tests/         event samples, Wazuh test inputs, pcaps, test runner
 
 The Windows host detections from stage 2 and Linux detections from stage 3. SSH, `authorized_keys`, and sudoers audit
 detections were validated live; no evaluation on unseen scenarios has been done yet (stage 6).
+
+Linux detections use native Wazuh rules with positive and negative inputs in `tests/wazuh/`.
+The current CI validates and converts Sigma rules; it does not run the native Wazuh rules against those inputs.
+Automated sample tests are planned for stage 5, and false-positive rates will be measured in stage 6.
+Anomalous DNS is reserved for the Suricata stage; no Sysmon DNS rule is included in stage 3.
 
 | Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
 |---|---|---|---|---|
