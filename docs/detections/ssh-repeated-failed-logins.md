@@ -2,7 +2,7 @@
 rule_id: wazuh-151001
 title: SSH Repeated Failed Authentication Followed by Successful Login
 attack: [T1110, T1078]
-status: draft
+status: tested
 ---
 
 # SSH Repeated Failed Authentication Followed by Successful Login
