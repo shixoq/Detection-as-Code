@@ -55,4 +55,22 @@
     <info type="text">writeup: docs/detections/authorized-keys-modification.md</info>
   </rule>
 
+  <!--
+    Successful changes to sudoers or files installed directly in /etc/sudoers.d/.
+    Rule 80781 covers watched writes and attribute changes; 80791 covers deletions.
+    Failed syscalls are excluded using audit.success.
+    Write-up: docs/detections/sudoers-modification.md
+  -->
+  <rule id="151004" level="10">
+    <if_sid>80781,80791</if_sid>
+    <field name="audit.success">yes</field>
+    <field name="audit.file.name" type="pcre2">^/etc/sudoers$|^/etc/sudoers\.d/.+$</field>
+    <description>Linux: sudoers configuration modified</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>audit,sudoers,privilege_escalation,</group>
+    <info type="text">writeup: docs/detections/sudoers-modification.md</info>
+  </rule>
+
 </group>
