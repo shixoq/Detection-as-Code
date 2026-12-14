@@ -66,11 +66,24 @@ jobs:
 
       - name: Validate configuration and replay captured fixtures
         run: |
-          mkdir -p build/suricata-ci
+          # The image's classification and reference files are readable only by suricata.
+          # Grant the container the runner's group for the writable report directory.
+          install -d -m 0775 build/suricata-ci
           docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
-            --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/work" --workdir /work --entrypoint python3 \
+            --user suricata:suricata --group-add "$(id -g)" \
+            --volume "$PWD:/work:ro" \
+            --volume "$PWD/build/suricata-ci:/work/build/suricata-ci:rw" \
+            --workdir /work --entrypoint python3 \
             "$SURICATA_IMAGE" scripts/test_suricata.py --output build/suricata-ci
+
+      - name: Show Suricata diagnostics on failure
+        if: failure()
+        run: |
+          shopt -s nullglob
+          for log in build/suricata-ci/*/engine.log; do
+            echo "--- $log ---"
+            tail -n 40 "$log"
+          done
 
       - name: Upload Suricata report and engine logs
         if: always()

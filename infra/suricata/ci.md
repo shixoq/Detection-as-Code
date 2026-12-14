@@ -1,6 +1,7 @@
 # Suricata validation in CI
 
-Status: workflow configured; the first GitHub Actions execution is pending.
+The first [GitHub Actions run](https://github.com/shixoq/Detection-as-Code/actions/runs/49304094471)
+failed during `suricata -T`. The updated container permissions await a successful CI run.
 The same runner and anonymized fixtures have passed on the lab's Suricata 8.0.8 installation.
 
 The `Validate and replay Suricata rules` job in [ci.yml](../../.github/workflows/ci.yml) uses
@@ -16,21 +17,25 @@ also read: its install history includes Python 3, and its entrypoint is `/docker
 The job overrides that entrypoint with `python3` to run the project checker directly, without
 the image's normal live-sensor initialization or update behavior.
 
-This establishes the registry artifact and intended invocation, not a successful container test.
-No Docker runtime is available in the editing workspace; the first GitHub job must confirm that
-the pinned image executes this setup successfully. The runner also verifies the actual reported
-Suricata version is exactly 8.0.8 before testing.
+## Container permissions
+
+Run 40 confirmed Suricata 8.0.8, then failed before replay. The checkout owner's UID could not
+read `/etc/suricata/classification.config`. In the pinned image, `classification.config` and
+`reference.config` have mode `0600` and belong to `suricata`. The job uses that account and adds
+the runner's group for write access to `build/suricata-ci/` (mode `0775`). The checkout is mounted
+read-only with a separate writable mount for that directory.
 
 ## Checks and output
 
 1. Pull the pinned image on an Ubuntu 24.04 hosted runner.
-2. Run [scripts/test_suricata.py](../../scripts/test_suricata.py) in the container as the checkout
-   owner's numeric user/group, with the repository mounted at `/work`.
+2. Run [scripts/test_suricata.py](../../scripts/test_suricata.py) as `suricata` in `/work` and verify
+   the engine reports version 8.0.8.
 3. Validate the isolated replay configuration and project rule with `suricata -T`.
 4. Replay the mixed, positive, and negative captured fixtures with checksum verification enabled.
 5. Check all expected DNS request/response names and exact alert names/counts, SID, revision,
    endpoints, and direction. Negative traffic must be parsed; an empty replay cannot pass.
-6. Upload available reports, EVE output, and engine logs as `suricata-results`, including failed
+6. On failure, print the last 40 lines of each available `engine.log` in the job log.
+7. Upload available reports, EVE output, and engine logs as `suricata-results`, including failed
    runs that produced output. Retain artifacts for 14 days.
 
 Network access and Linux capabilities are disabled for the replay container; packet capture
