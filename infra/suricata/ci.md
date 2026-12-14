@@ -1,0 +1,51 @@
+# Suricata validation in CI
+
+Status: workflow configured; the first GitHub Actions execution is pending.
+The same runner and anonymized fixtures have passed on the lab's Suricata 8.0.8 installation.
+
+The `Validate and replay Suricata rules` job in [ci.yml](../../.github/workflows/ci.yml) uses
+the community `jasonish/suricata` image, pinned to the Linux amd64 manifest digest:
+
+```text
+jasonish/suricata@sha256:a8277a84662969927de6bf6fd1848f64f353e47dd498d1b7d11f75b89096be1f
+```
+
+On 2026-12-12, Docker Hub metadata for tag `8.0.8` associated this digest with Linux amd64 and
+reported a last push on 2026-10-29. The referenced registry manifest and image configuration were
+also read: its install history includes Python 3, and its entrypoint is `/docker-entrypoint.sh`.
+The job overrides that entrypoint with `python3` to run the project checker directly, without
+the image's normal live-sensor initialization or update behavior.
+
+This establishes the registry artifact and intended invocation, not a successful container test.
+No Docker runtime is available in the editing workspace; the first GitHub job must confirm that
+the pinned image executes this setup successfully. The runner also verifies the actual reported
+Suricata version is exactly 8.0.8 before testing.
+
+## Checks and output
+
+1. Pull the pinned image on an Ubuntu 24.04 hosted runner.
+2. Run [scripts/test_suricata.py](../../scripts/test_suricata.py) in the container as the checkout
+   owner's numeric user/group, with the repository mounted at `/work`.
+3. Validate the isolated replay configuration and project rule with `suricata -T`.
+4. Replay the mixed, positive, and negative captured fixtures with checksum verification enabled.
+5. Check all expected DNS request/response names and exact alert names/counts, SID, revision,
+   endpoints, and direction. Negative traffic must be parsed; an empty replay cannot pass.
+6. Upload available reports, EVE output, and engine logs as `suricata-results`, including failed
+   runs that produced output. Retain artifacts for 14 days.
+
+Network access and Linux capabilities are disabled for the replay container; packet capture
+capabilities are unnecessary when reading files. Image download occurs in the preceding step.
+Output is under ignored `build/suricata-ci/`; raw lab data is not an input to this job.
+
+After the first successful PR run, add `Validate and replay Suricata rules` to the required status
+checks of the `main` ruleset. A workflow job's existence alone does not make it a required merge check.
+The existing Sigma validation job remains separate.
+
+## Sources for the pin
+
+- [Docker Hub tag metadata](https://hub.docker.com/v2/repositories/jasonish/suricata/tags/8.0.8/)
+- [Image project](https://github.com/jasonish/docker-suricata)
+- [Upload artifact v7.0.2 tag](https://github.com/actions/upload-artifact/releases/tag/v7.0.2)
+
+The upload action is pinned to commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9`, verified from
+the tag reference. Its action metadata specifies Node 24.

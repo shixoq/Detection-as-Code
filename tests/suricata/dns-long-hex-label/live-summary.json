@@ -1,0 +1,51 @@
+{
+  "provenance": {
+    "source": "User-supplied live EVE reader output from out.txt on 2026-12-14",
+    "kind": "live_sensor_summary",
+    "engine_version_from_lab_inventory": "8.0.8",
+    "input_eve": "/var/log/suricata/eve.json",
+    "anonymization": "The reader emitted only case counts and selected alert fields with generated dac.test names. No endpoint addresses or account identifiers were present.",
+    "limitations": "Counts cover tagged DNS names and SID 9001001 alerts with matching DNS metadata. The output contains no reload log or Wazuh delivery records."
+  },
+  "run_tag": "l20261214130622",
+  "rule": {
+    "sid": 9001001,
+    "revision": 1
+  },
+  "cases": {
+    "neg1": {"requests": 1, "responses": 1, "alerts": 0},
+    "neg2": {"requests": 1, "responses": 1, "alerts": 0},
+    "neg3": {"requests": 1, "responses": 1, "alerts": 0},
+    "neg4": {"requests": 1, "responses": 1, "alerts": 0},
+    "dev1": {"requests": 1, "responses": 1, "alerts": 1},
+    "dev2": {"requests": 1, "responses": 1, "alerts": 1},
+    "dev3": {"requests": 1, "responses": 1, "alerts": 1}
+  },
+  "project_alert_count": 3,
+  "alerts": [
+    {
+      "time": "2026-12-14T13:06:24.742842+0000",
+      "interface": "ens33",
+      "sid": 9001001,
+      "revision": 1,
+      "direction": "to_server",
+      "names": ["0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.l20261214130622.dac.test"]
+    },
+    {
+      "time": "2026-12-14T13:06:24.772084+0000",
+      "interface": "ens33",
+      "sid": 9001001,
+      "revision": 1,
+      "direction": "to_server",
+      "names": ["0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.l20261214130622.dac.test"]
+    },
+    {
+      "time": "2026-12-14T13:06:24.795153+0000",
+      "interface": "ens33",
+      "sid": 9001001,
+      "revision": 1,
+      "direction": "to_server",
+      "names": ["branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.l20261214130622.dac.test"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Detection-as-Code lab; MIT license, see LICENSE.
+# Write-up: docs/detections/dns-long-hex-label.md
+# SID 9001001 is a project candidate; check the sensor's rules for collisions before live deployment.
+# Match complete hexadecimal labels, not full-name length or a substring inside a non-hex label.
+alert dns $HOME_NET any -> any any (msg:"DAC DNS query with a long hexadecimal label"; flow:to_server; dns.query; bsize:>49; pcre:"/(?:^|[.])[0-9a-f]{50,63}(?:[.]|$)/i"; priority:3; metadata:mitre_technique_id T1071.004; sid:9001001; rev:1;)

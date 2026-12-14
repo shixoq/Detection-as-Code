@@ -1,0 +1,56 @@
+%YAML 1.1
+---
+# Offline project fixtures only; no live capture interfaces or control socket.
+vars:
+  address-groups:
+    HOME_NET: "[192.0.2.0/24]"
+    EXTERNAL_NET: "!$HOME_NET"
+
+default-log-dir: .
+runmode: single
+max-pending-packets: 64
+
+unix-command:
+  enabled: false
+
+detect:
+  profile: low
+
+app-layer:
+  protocols:
+    dns:
+      tcp:
+        enabled: true
+        detection-ports:
+          dp: 53
+      udp:
+        enabled: true
+        detection-ports:
+          dp: 53
+    http:
+      enabled: true
+
+outputs:
+  - eve-log:
+      enabled: true
+      filetype: regular
+      filename: eve.json
+      types:
+        - alert
+        - dns:
+            version: 3
+            requests: true
+            responses: true
+        - http:
+            extended: true
+        - flow
+        - stats:
+            totals: true
+            threads: false
+            null-values: false
+
+logging:
+  default-log-level: info
+  outputs:
+    - console:
+        enabled: true

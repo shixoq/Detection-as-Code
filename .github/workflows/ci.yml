@@ -47,3 +47,36 @@ jobs:
 
       - name: Convert Windows rules to Elasticsearch
         run: sigma convert --target lucene --pipeline ecs_windows rules/sigma/windows
+
+  suricata:
+    name: Validate and replay Suricata rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # jasonish/suricata 8.0.8, linux/amd64; registry metadata verified 2026-12-12.
+      SURICATA_IMAGE: jasonish/suricata@sha256:a8277a84662969927de6bf6fd1848f64f353e47dd498d1b7d11f75b89096be1f
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pull the pinned Suricata image
+        run: docker pull --platform linux/amd64 "$SURICATA_IMAGE"
+
+      - name: Validate configuration and replay captured fixtures
+        run: |
+          mkdir -p build/suricata-ci
+          docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
+            --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/work" --workdir /work --entrypoint python3 \
+            "$SURICATA_IMAGE" scripts/test_suricata.py --output build/suricata-ci
+
+      - name: Upload Suricata report and engine logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: suricata-results
+          path: build/suricata-ci/
+          if-no-files-found: ignore
+          retention-days: 14
