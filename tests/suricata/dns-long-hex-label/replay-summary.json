@@ -1,0 +1,67 @@
+{
+  "provenance": {
+    "source": "User-supplied diagnostic reader output from out3.txt on 2026-12-12",
+    "kind": "isolated_pcap_replay_summary",
+    "engine_version_from_lab_inventory": "8.0.8",
+    "input_eve": "<isolated-replay-directory>/eve.json",
+    "anonymization": "The local account and output directory are omitted; client and server addresses use documentation placeholders.",
+    "limitations": "Reduced reader output, not complete EVE or a pcap. Original capture, replay command exit status, and standalone configuration-test output were not supplied with this summary."
+  },
+  "rule": {
+    "sid": 9001001,
+    "revision": 1
+  },
+  "event_counts": {
+    "dns": 14,
+    "alert": 3,
+    "flow": 7,
+    "stats": 1
+  },
+  "distinct_dns_requests": 7,
+  "distinct_dns_responses": 7,
+  "request_names": [
+    "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test",
+    "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test",
+    "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test",
+    "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test",
+    "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test",
+    "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test",
+    "ordinary.neg1.r20261212112408.dac.test"
+  ],
+  "project_alert_count": 3,
+  "alerts": [
+    {
+      "time": "2026-12-12T11:24:09.833145+0000",
+      "sid": 9001001,
+      "revision": 1,
+      "names": [
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test"
+      ],
+      "src": "192.0.2.10",
+      "dst": "192.0.2.20",
+      "direction": "to_server"
+    },
+    {
+      "time": "2026-12-12T11:24:09.852697+0000",
+      "sid": 9001001,
+      "revision": 1,
+      "names": [
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test"
+      ],
+      "src": "192.0.2.10",
+      "dst": "192.0.2.20",
+      "direction": "to_server"
+    },
+    {
+      "time": "2026-12-12T11:24:09.874708+0000",
+      "sid": 9001001,
+      "revision": 1,
+      "names": [
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test"
+      ],
+      "src": "192.0.2.10",
+      "dst": "192.0.2.20",
+      "direction": "to_server"
+    }
+  ]
+}

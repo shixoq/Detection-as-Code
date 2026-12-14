@@ -41,6 +41,9 @@ build/
 dist/
 logtest-negative.txt
 logtest-positive.txt
+# local validation output; publish only reviewed, anonymized evidence
+/out.txt
+/report.json
 
 # python
 __pycache__/

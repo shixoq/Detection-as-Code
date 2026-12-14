@@ -5,8 +5,8 @@
 Detections as code: hypothesis, rule, testing on real lab events, false-positive analysis,
 CI validation, and MITRE ATT&CK coverage mapping.
 
-> **Status:** work in progress. Windows and Linux detections are implemented and lab-tested;
-> next is stage 4 (Suricata network detections, including anomalous DNS).
+> **Status:** stage 4 (Suricata) is in progress. Windows and Linux detections are lab-tested.
+> The first network detection passed DNS replay and all seven [live cases](tests/suricata/dns-long-hex-label/live-summary.json) on GW.
 
 ## About
 
@@ -33,10 +33,11 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
   The agent reaches the manager through Tailscale installed inside the Wazuh VM.
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
-- **Suricata** (planned, stage 4): network detections (DNS, User-Agent), to be validated with `suricata -T` and pcap replay.
+- **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS alerts
+  locally in EVE. Delivery to Wazuh and the HTTP User-Agent detection are pending.
 
-Detections are not claimed to run around the clock: events are only collected and alerts raised while the Wazuh VM
-is running. Resource usage is tracked in `docs/capacity.md`.
+Wazuh processes events while the manager VM is running. Suricata logs alerts locally on GW
+independently of the manager. Resource usage is tracked in `docs/capacity.md`.
 
 ## Rule formats
 
@@ -60,13 +61,12 @@ tests/         event samples, Wazuh test inputs, pcaps, test runner
 
 ## Detections
 
-The Windows host detections from stage 2 and Linux detections from stage 3. SSH, `authorized_keys`, and sudoers audit
-detections were validated live; no evaluation on unseen scenarios has been done yet (stage 6).
+The host detections cover Windows (stage 2) and Linux (stage 3). SSH, `authorized_keys`, and sudoers audit
+detections were validated live. Evaluation on unseen scenarios is planned for stage 6.
 
 Linux detections use native Wazuh rules with positive and negative inputs in `tests/wazuh/`.
 The current CI validates and converts Sigma rules; it does not run the native Wazuh rules against those inputs.
 Automated sample tests are planned for stage 5, and false-positive rates will be measured in stage 6.
-Anomalous DNS is reserved for the Suricata stage; no Sysmon DNS rule is included in stage 3.
 
 | Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
 |---|---|---|---|---|
@@ -78,6 +78,13 @@ Anomalous DNS is reserved for the Suricata stage; no Sysmon DNS rule is included
 | Repeated SSH failures followed by a successful login | T1110, T1078 | none (native Wazuh rules 151001, 151002) | 151001, 151002 | [write-up](docs/detections/ssh-repeated-failed-logins.md) |
 | SSH `authorized_keys` modified | T1098.004 | none (native Wazuh rule) | 151003 | [write-up](docs/detections/authorized-keys-modification.md) |
 | Sudoers configuration modified | T1548.003 | none (native Wazuh rule) | 151004 | [write-up](docs/detections/sudoers-modification.md) |
+
+### Network detections
+
+[DNS query with a long hexadecimal label](docs/detections/dns-long-hex-label.md) (T1071.004) uses
+[Suricata SID 9001001 rev 1](rules/suricata/dac_dns.rules). On 2026-12-14, each of three positive
+cases triggered once on GW and all four controls produced zero matches. The [Suricata CI job](infra/suricata/ci.md)
+awaits its first GitHub Actions run.
 
 ## MITRE ATT&CK coverage
 

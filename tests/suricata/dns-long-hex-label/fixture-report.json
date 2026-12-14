@@ -1,0 +1,88 @@
+{
+  "manifest": "tests/suricata/dns-long-hex-label/fixtures.json",
+  "engine_version": "8.0.8",
+  "configuration_valid": true,
+  "fixtures": [
+    {
+      "name": "dns-mixed",
+      "success": true,
+      "event_counts": {
+        "dns": 14,
+        "alert": 3,
+        "flow": 7,
+        "stats": 1
+      },
+      "requests": {
+        "ordinary.neg1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test": 1,
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test": 1,
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      },
+      "responses": {
+        "ordinary.neg1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test": 1,
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test": 1,
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      },
+      "alerts": {
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      }
+    },
+    {
+      "name": "dns-positive",
+      "success": true,
+      "event_counts": {
+        "alert": 3,
+        "dns": 6,
+        "flow": 3,
+        "stats": 1
+      },
+      "requests": {
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      },
+      "responses": {
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      },
+      "alerts": {
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test": 1,
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test": 1
+      }
+    },
+    {
+      "name": "dns-negative",
+      "success": true,
+      "event_counts": {
+        "dns": 8,
+        "flow": 4,
+        "stats": 1
+      },
+      "requests": {
+        "ordinary.neg1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test": 1,
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test": 1,
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test": 1
+      },
+      "responses": {
+        "ordinary.neg1.r20261212112408.dac.test": 1,
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test": 1,
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test": 1,
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test": 1
+      },
+      "alerts": {}
+    }
+  ],
+  "success": true
+}

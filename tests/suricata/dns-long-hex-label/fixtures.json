@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "engine_version": "8.0.8",
+  "configuration": "infra/suricata/replay.yaml",
+  "rule_file": "rules/suricata/dac_dns.rules",
+  "sid": 9001001,
+  "revision": 1,
+  "client_ip": "192.0.2.10",
+  "server_ip": "192.0.2.20",
+  "provenance": {
+    "kind": "captured_lab_traffic",
+    "source_sha256": "4f5ab9748a504190a7998692e21a99c9207e732475940c92eddd518728c86a49",
+    "source_bytes": 2322,
+    "source_packets": 14,
+    "transform": "Replace Ethernet and IPv4 endpoints; recompute IPv4/UDP checksums. Preserve DNS bytes, ports, timestamps and packet order."
+  },
+  "fixtures": [
+    {
+      "name": "dns-mixed",
+      "pcap": "tests/pcap/dns-long-hex-label/mixed.pcap",
+      "sha256": "f8f2875927b84ada542cb83ea25038bc9e7bcacc2a67f988234c9ab7f4641db5",
+      "packets": 14,
+      "request_names": [
+        "ordinary.neg1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test",
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test",
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test",
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test"
+      ],
+      "expected_alert_names": [
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test",
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test"
+      ]
+    },
+    {
+      "name": "dns-positive",
+      "pcap": "tests/pcap/dns-long-hex-label/positive.pcap",
+      "sha256": "a652a52a067ec532395e7c47a2e8ddce540e9d715cf118800dfab2276458ad03",
+      "packets": 6,
+      "request_names": [
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test",
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test"
+      ],
+      "expected_alert_names": [
+        "0123456789abcdef0123456789abcdef0123456789abcdef01.dev1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde.dev2.r20261212112408.dac.test",
+        "branch.0123456789abcdef0123456789abcdef0123456789abcdef0123456.dev3.r20261212112408.dac.test"
+      ]
+    },
+    {
+      "name": "dns-negative",
+      "pcap": "tests/pcap/dns-long-hex-label/negative.pcap",
+      "sha256": "fe80e3da6facf02892f3c6447462698eeb6bc7f513629d4bec6130c1d3dfc170",
+      "packets": 8,
+      "request_names": [
+        "ordinary.neg1.r20261212112408.dac.test",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0.neg2.r20261212112408.dac.test",
+        "host01.host02.host03.host04.host05.host06.host07.host08.host09.host10.neg3.r20261212112408.dac.test",
+        "gggggggggggggggggggggggggggggggggggggggggggggggggg.neg4.r20261212112408.dac.test"
+      ],
+      "expected_alert_names": []
+    }
+  ]
+}
