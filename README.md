@@ -34,7 +34,8 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
 - **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS alerts
-  locally in EVE. Delivery to Wazuh and the HTTP User-Agent detection are pending.
+  locally in EVE. Delivery to Wazuh is pending; [HTTP PE download detection](docs/detections/http-pe-download.md)
+  is in development.
 
 Wazuh processes events while the manager VM is running. Suricata logs alerts locally on GW
 independently of the manager. Resource usage is tracked in `docs/capacity.md`.
@@ -84,7 +85,13 @@ Automated sample tests are planned for stage 5, and false-positive rates will be
 [DNS query with a long hexadecimal label](docs/detections/dns-long-hex-label.md) (T1071.004) uses
 [Suricata SID 9001001 rev 1](rules/suricata/dac_dns.rules). On 2026-12-14, each of three positive
 cases triggered once on GW and all four controls produced zero matches. The [Suricata CI job](infra/suricata/ci.md)
-awaits its first GitHub Actions run.
+passed in PR #18 and on `main`.
+
+[PE file download over plaintext HTTP](docs/detections/http-pe-download.md) (T1105) uses SID
+9001002 rev 1. Native configuration validation and replay on GW passed: mixed 8 HTTP transactions
+/ 3 alerts, positive 3 / 3, negative 5 / 0. DNS regressions also passed with the extended runner.
+The live check on 2026-12-16 also passed all eight cases, with three project alerts and none on
+the five controls. The first HTTP GitHub CI run remains pending.
 
 ## MITRE ATT&CK coverage
 

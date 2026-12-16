@@ -25,6 +25,8 @@ def dns_names(event: dict) -> list[str]:
 
 
 def check_eve(path: Path, fixture: dict, manifest: dict) -> dict:
+    if manifest.get("protocol", "dns") == "http":
+        return check_http_eve(path, fixture, manifest)
     requests, responses, alerts = Counter(), Counter(), Counter()
     events = Counter()
     with path.open(encoding="utf-8") as handle:
@@ -62,6 +64,70 @@ def check_eve(path: Path, fixture: dict, manifest: dict) -> dict:
             "responses": dict(responses), "alerts": dict(alerts)}
 
 
+def check_http_eve(path: Path, fixture: dict, manifest: dict) -> dict:
+    expected = {tx["url"]: tx for tx in fixture["transactions"]}
+    if not expected or len(expected) != len(fixture["transactions"]):
+        raise ValueError("HTTP fixture needs unique, nonempty transaction expectations")
+    http_counts, alerts, events = Counter(), Counter(), Counter()
+    transactions, records = {}, []
+    with path.open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            try:
+                event = json.loads(line)
+            except ValueError as error:
+                raise ValueError(f"invalid EVE JSON on line {number}") from error
+            events[event.get("event_type")] += 1
+            records.append(event)
+            if event.get("event_type") != "http":
+                continue
+            http = event.get("http") or {}
+            url = http.get("url")
+            if url not in expected:
+                raise ValueError(f"unexpected HTTP URL: {url}")
+            tx = expected[url]
+            if any(http.get(field) != tx[key] for field, key in (
+                    ("http_method", "method"), ("status", "status"),
+                    ("length", "length"), ("http_content_type", "content_type"))):
+                raise ValueError(f"HTTP method/status/length/content type differs for {url}")
+            # Suricata 8.0.8's HTTP logger does not add app_proto. The event
+            # type and HTTP metadata already identify the parsed protocol.
+            if "app_proto" in event and event["app_proto"] != "http":
+                raise ValueError(f"HTTP event has unexpected app_proto: {event['app_proto']!r}")
+            actual_endpoints = (event.get("src_ip"), event.get("dest_ip"))
+            expected_endpoints = (manifest["client_ip"], manifest["server_ip"])
+            if actual_endpoints != expected_endpoints:
+                raise ValueError(f"HTTP event endpoints differ: expected {expected_endpoints}, "
+                                 f"got {actual_endpoints} for {url}")
+            if "flow_id" not in event or "tx_id" not in event:
+                raise ValueError("HTTP event lacks transaction identity")
+            key = (event["flow_id"], event["tx_id"])
+            if key in transactions:
+                raise ValueError("duplicate HTTP transaction identity")
+            transactions[key] = url
+            http_counts[url] += 1
+    for event in records:
+        if event.get("event_type") != "alert":
+            continue
+        info = event.get("alert") or {}
+        if info.get("signature_id") != manifest["sid"] or info.get("rev") != manifest["revision"]:
+            raise ValueError("unexpected HTTP alert SID/revision")
+        if (event.get("direction") != "to_client" or event.get("app_proto") != "http"
+                or event.get("src_ip") != manifest["server_ip"]
+                or event.get("dest_ip") != manifest["client_ip"]):
+            raise ValueError("HTTP alert has unexpected direction, protocol or endpoints")
+        url = transactions.get((event.get("flow_id"), event.get("tx_id")))
+        if url is None or (event.get("http") or {}).get("url") != url:
+            raise ValueError("HTTP alert lacks matching transaction/URL metadata")
+        alerts[url] += 1
+    expected_alerts = Counter({url: tx["expected_alerts"] for url, tx in expected.items()
+                               if tx["expected_alerts"]})
+    if http_counts != Counter({url: 1 for url in expected}):
+        raise ValueError(f"HTTP transaction counts differ: {dict(http_counts)}")
+    if alerts != expected_alerts:
+        raise ValueError(f"HTTP alert names/counts differ: expected {dict(expected_alerts)}, got {dict(alerts)}")
+    return {"event_counts": dict(events), "http": dict(http_counts), "alerts": dict(alerts)}
+
+
 def run_engine(command: list[str], directory: Path) -> None:
     directory.mkdir()
     try:
@@ -90,6 +156,8 @@ def main() -> int:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1 or not manifest.get("fixtures"):
         parser.error("expected a version 1 manifest with at least one fixture")
+    if manifest.get("protocol", "dns") not in ("dns", "http"):
+        parser.error("unsupported fixture protocol")
     config, rules = root / manifest["configuration"], root / manifest["rule_file"]
     if not config.is_file() or not rules.is_file():
         parser.error("configuration or rule file is missing from this checkout/bundle")
@@ -129,8 +197,9 @@ def main() -> int:
                         "-l", str(directory)], directory)
             result.update(check_eve(directory / "eve.json", fixture, manifest))
             result["success"] = True
-            print(f"PASS {fixture['name']}: {len(fixture['request_names'])} DNS pairs, "
-                  f"{sum(result['alerts'].values())} alerts")
+            traffic = (f"{len(fixture['transactions'])} HTTP transactions" if manifest.get("protocol") == "http"
+                       else f"{len(fixture['request_names'])} DNS pairs")
+            print(f"PASS {fixture['name']}: {traffic}, {sum(result['alerts'].values())} alerts")
         report["success"] = True
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         report["error"] = str(error)

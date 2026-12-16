@@ -1,0 +1,5 @@
+# Detection-as-Code lab; MIT license, see LICENSE.
+# Write-up: docs/detections/http-pe-download.md
+# SID 9001002 is a candidate; check collisions before live deployment.
+# Match PE header markers in response bodies; neither maliciousness nor execution is established.
+alert http any any -> $HOME_NET any (msg:"DAC PE header structure in HTTP download"; flow:established,to_client; file.data; content:"MZ"; startswith; byte_jump:4,60,little,from_beginning; content:"PE|00 00|"; distance:0; within:4; priority:3; metadata:mitre_technique_id T1105; sid:9001002; rev:1;)

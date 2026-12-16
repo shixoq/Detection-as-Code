@@ -1,7 +1,7 @@
 # Suricata lab preparation
 
-Stage 4 covers two network detections: an unusual DNS query-name pattern and a specific HTTP
-User-Agent indicator. Each detection needs a hypothesis, a native Suricata rule, positive and negative
+Stage 4 covers two network detections: an unusual DNS query-name pattern and PE file downloads
+over plaintext HTTP. Each detection needs a hypothesis, a native Suricata rule, positive and negative
 pcaps, replay results, a write-up, and a CI configuration check.
 
 ## Sensor and capture point
@@ -50,13 +50,20 @@ The candidate DNS signature produced the predicted three alerts in the supplied 
 summary, with no alerts for the four controls or answers. See [dns-replay.md](dns-replay.md) for
 the procedure and result. The original pcap has been reviewed and anonymized fixtures are prepared.
 Native configuration validation and all three anonymized fixture replays passed on GW; see
-[fixture-replay.md](fixture-replay.md). The [CI job](ci.md) is configured but has not yet run in
-GitHub Actions. The [live check](dns-live.md) on 2026-12-14 produced one SID 9001001 alert per
+[fixture-replay.md](fixture-replay.md). The [CI job](ci.md) passed in PR #18 and on `main` on
+2026-12-14. The [live check](dns-live.md) on 2026-12-14 produced one SID 9001001 alert per
 positive case and zero for all four controls. See the [live EVE summary](../../tests/suricata/dns-long-hex-label/live-summary.json).
 GW has no Wazuh agent, so EVE is currently local and SIEM delivery remains pending. An agent would
 ship sensor alerts regardless of whether the sensor itself is an attack target.
 GW-originated requests remain a troubleshooting control if a different path is not visible.
 No network changes have been made for this setup.
+
+The second [detection](../../docs/detections/http-pe-download.md) inspects PE header markers in HTTP
+responses, replacing the User-Agent proposal. The capture was inspected and all three
+[isolated replays](http-pe-replay.md) passed on GW, with 3/3/0 alerts. The extended runner also
+passed DNS regressions. [Live verification](http-pe-live.md) passed all eight cases on 2026-12-16,
+with three project alerts and zero on five controls. HTTP coverage in GitHub CI remains unconfirmed.
+A PE transfer alone does not establish malicious activity.
 
 ## Initial inventory
 
@@ -126,8 +133,8 @@ sample of the last 200 lines, not a measurement of all observed traffic or proof
 2. Inspect the active protocol parsers and EVE settings for alerts, DNS, and HTTP. Verify whether the
    Wazuh agent collects this sensor's EVE file and which alerts reach the manager.
 3. Define the first detection hypothesis and controls before writing its rule. A long DNS label is
-   an indicator to investigate, not proof of tunneling. A User-Agent match identifies a declared
-   string pattern, not the identity or intent of the client.
+   an indicator to investigate, not proof of tunneling. A PE response-body match identifies header
+   markers, not maliciousness or execution on the client.
 4. Generate harmless development traffic between lab VMs and capture only the relevant flows.
    Use lab-only DNS names and an HTTP endpoint with no credentials or personal traffic.
 5. Inspect the captured events and compare existing signatures before adding a project rule.

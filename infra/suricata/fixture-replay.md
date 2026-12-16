@@ -85,5 +85,5 @@ positive 3 pairs / 3 alerts, negative 4 pairs / 0 alerts.
 
 The runner records success only after each Suricata subprocess returns zero and the EVE checks
 pass. This confirms the anonymized fixtures and isolated configuration work on the lab engine.
-The report is a lab result, not a GitHub Actions result. The [CI job](ci.md) is configured and
-awaiting its first execution. The [live check on GW](dns-live.md) passed on 2026-12-14.
+The report is a lab result. The separate [CI job](ci.md) passed in PR #18 and on `main` on
+2026-12-14. The [live check on GW](dns-live.md) also passed on that date.

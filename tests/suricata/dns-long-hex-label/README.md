@@ -105,10 +105,14 @@ Each case had one request and one response. SID 9001001 revision 1 matched `dev1
 The counts cover alerts carrying DNS metadata for this run. The service reload log was absent
 from the supplied output.
 
+## GitHub CI
+
+The configuration test and all three fixture replays passed in PR #18 and on `main` on 2026-12-14.
+The [CI notes](../../../infra/suricata/ci.md) link to runs 41 and 42 and document the container
+permissions fix after the initial failed run. The fixture report above remains the lab result.
+
 ## Pending evidence
 
-- Confirm the first [GitHub CI run](../../../infra/suricata/ci.md) of these checks; the checked-in
-  fixture report is the lab result, not an automated GitHub run.
 - Record Wazuh ingestion separately from Suricata EVE results.
 
 The earlier HTTP `flow.start` year discrepancy remains unexplained. The original DNS pcap has 2026

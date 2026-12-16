@@ -1,0 +1,70 @@
+{
+  "manifest": "tests/suricata/http-pe-download/fixtures.json",
+  "engine_version": "8.0.8",
+  "configuration_valid": true,
+  "fixtures": [
+    {
+      "name": "http-mixed",
+      "success": true,
+      "event_counts": {
+        "http": 8,
+        "alert": 3,
+        "flow": 8,
+        "stats": 1
+      },
+      "http": {
+        "/dac-pe/h20261216131036/dev1.exe": 1,
+        "/dac-pe/h20261216131036/dev2.dat": 1,
+        "/dac-pe/h20261216131036/dev3": 1,
+        "/dac-pe/h20261216131036/neg1.exe": 1,
+        "/dac-pe/h20261216131036/neg2.bin": 1,
+        "/dac-pe/h20261216131036/neg3.bin": 1,
+        "/dac-pe/h20261216131036/neg4.bin": 1,
+        "/dac-pe/h20261216131036/neg5-upload": 1
+      },
+      "alerts": {
+        "/dac-pe/h20261216131036/dev1.exe": 1,
+        "/dac-pe/h20261216131036/dev2.dat": 1,
+        "/dac-pe/h20261216131036/dev3": 1
+      }
+    },
+    {
+      "name": "http-positive",
+      "success": true,
+      "event_counts": {
+        "http": 3,
+        "alert": 3,
+        "flow": 3,
+        "stats": 1
+      },
+      "http": {
+        "/dac-pe/h20261216131036/dev1.exe": 1,
+        "/dac-pe/h20261216131036/dev2.dat": 1,
+        "/dac-pe/h20261216131036/dev3": 1
+      },
+      "alerts": {
+        "/dac-pe/h20261216131036/dev1.exe": 1,
+        "/dac-pe/h20261216131036/dev2.dat": 1,
+        "/dac-pe/h20261216131036/dev3": 1
+      }
+    },
+    {
+      "name": "http-negative",
+      "success": true,
+      "event_counts": {
+        "http": 5,
+        "flow": 5,
+        "stats": 1
+      },
+      "http": {
+        "/dac-pe/h20261216131036/neg1.exe": 1,
+        "/dac-pe/h20261216131036/neg2.bin": 1,
+        "/dac-pe/h20261216131036/neg3.bin": 1,
+        "/dac-pe/h20261216131036/neg4.bin": 1,
+        "/dac-pe/h20261216131036/neg5-upload": 1
+      },
+      "alerts": {}
+    }
+  ],
+  "success": true
+}

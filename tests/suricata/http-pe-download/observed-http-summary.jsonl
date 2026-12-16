@@ -1,0 +1,17 @@
+{"case": "dev1.exe", "type": "http", "time": "2026-12-16T13:10:38.960469+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "application/octet-stream"}
+{"case": "dev2.dat", "type": "http", "time": "2026-12-16T13:10:38.997462+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "text/plain"}
+{"case": "dev3", "type": "http", "time": "2026-12-16T13:10:39.031237+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "application/octet-stream"}
+{"case": "neg1.exe", "type": "http", "time": "2026-12-16T13:10:39.076292+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 33, "http_content_type": "application/octet-stream"}
+{"case": "neg2.bin", "type": "http", "time": "2026-12-16T13:10:39.107130+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "application/octet-stream"}
+{"case": "neg3.bin", "type": "http", "time": "2026-12-16T13:10:39.140214+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "application/octet-stream"}
+{"case": "neg4.bin", "type": "http", "time": "2026-12-16T13:10:39.169128+0000", "interface": "ens33", "http_method": "GET", "status": 200, "length": 1024, "http_content_type": "application/octet-stream"}
+{"case": "neg5-upload", "type": "http", "time": "2026-12-16T13:10:39.825491+0000", "interface": "ens33", "http_method": "POST", "status": 200, "length": 20, "http_content_type": "text/plain"}
+{"case": "dev1.exe", "type": "alert", "time": "2026-12-16T13:10:38.961551+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "dev2.dat", "type": "alert", "time": "2026-12-16T13:10:38.997694+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "dev3", "type": "alert", "time": "2026-12-16T13:10:39.031501+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "neg1.exe", "type": "alert", "time": "2026-12-16T13:10:39.076638+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "neg2.bin", "type": "alert", "time": "2026-12-16T13:10:39.107394+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "neg3.bin", "type": "alert", "time": "2026-12-16T13:10:39.140719+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "neg4.bin", "type": "alert", "time": "2026-12-16T13:10:39.169525+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"case": "neg5-upload", "type": "alert", "time": "2026-12-16T13:10:39.825773+0000", "interface": "ens33", "direction": "to_client", "signature_id": 2034635, "rev": 4, "signature": "ET INFO Python BaseHTTP ServerBanner"}
+{"type": "summary", "run_tag": "h20261216131036", "http_records": {"dev1.exe": 1, "dev2.dat": 1, "dev3": 1, "neg1.exe": 1, "neg2.bin": 1, "neg3.bin": 1, "neg4.bin": 1, "neg5-upload": 1}}

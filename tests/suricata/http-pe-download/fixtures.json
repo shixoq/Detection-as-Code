@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "protocol": "http",
+  "engine_version": "8.0.8",
+  "configuration": "infra/suricata/replay.yaml",
+  "rule_file": "rules/suricata/dac_http.rules",
+  "sid": 9001002,
+  "revision": 1,
+  "client_ip": "192.0.2.10",
+  "server_ip": "192.0.2.20",
+  "run_tag": "h20261216131036",
+  "provenance": {
+    "kind": "captured_lab_traffic",
+    "source_sha256": "3ef7373c015b67067bc21152c50ad629a232c7d1e5526cd6f863e2966a020e08",
+    "source_bytes": 15691,
+    "source_packets": 80,
+    "transform": "Replace Ethernet/IPv4 endpoints and HTTP Host. Pad Host with trailing spaces to preserve TCP byte lengths. Recompute IPv4/TCP checksums; preserve bodies, ports, TCP sequence numbers, timestamps and ordering."
+  },
+  "fixtures": [
+    {
+      "name": "http-mixed",
+      "pcap": "tests/pcap/http-pe-download/mixed.pcap",
+      "sha256": "568442ed00f773520e6b554504eb0762ceb48cac57fa214c57d97571aeb3cdaf",
+      "packets": 80,
+      "transactions": [
+        {
+          "case": "dev1.exe",
+          "url": "/dac-pe/h20261216131036/dev1.exe",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        },
+        {
+          "case": "dev2.dat",
+          "url": "/dac-pe/h20261216131036/dev2.dat",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "text/plain",
+          "response_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        },
+        {
+          "case": "dev3",
+          "url": "/dac-pe/h20261216131036/dev3",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "888880735684742f39d1d9ed622966e6ea5402ed490ec5ad083ac960de6eaa39",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        },
+        {
+          "case": "neg1.exe",
+          "url": "/dac-pe/h20261216131036/neg1.exe",
+          "method": "GET",
+          "status": 200,
+          "length": 33,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "2efc02bc45296c47f26c48a1ccd0d3a6f6132e398640edaebd35e4ac57119b1f",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg2.bin",
+          "url": "/dac-pe/h20261216131036/neg2.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "cfd19c9e5ed38c15d1be3865e8be648f035d917398576820fa00e5ff0bbd3784",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg3.bin",
+          "url": "/dac-pe/h20261216131036/neg3.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "c9832a6bcce2cf7a93279c4c89ba32927a5d188a6af2d89fd9d558d354a790ba",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg4.bin",
+          "url": "/dac-pe/h20261216131036/neg4.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "8e1680f7b08a192838e064be59b57c78e44ffcff01c93e043d2c69b6350c51a7",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg5-upload",
+          "url": "/dac-pe/h20261216131036/neg5-upload",
+          "method": "POST",
+          "status": 200,
+          "length": 20,
+          "content_type": "text/plain",
+          "response_body_sha256": "c9068ebf6b2bc4910a3f7c38a7fe3709c71ac54f2106ab9c7dbdf0e55658d49f",
+          "request_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "expected_alerts": 0
+        }
+      ]
+    },
+    {
+      "name": "http-positive",
+      "pcap": "tests/pcap/http-pe-download/positive.pcap",
+      "sha256": "5aea0c3c376f1075b6141c5f098185c3f041bc8d257b6d7c2fa39b329242222f",
+      "packets": 30,
+      "transactions": [
+        {
+          "case": "dev1.exe",
+          "url": "/dac-pe/h20261216131036/dev1.exe",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        },
+        {
+          "case": "dev2.dat",
+          "url": "/dac-pe/h20261216131036/dev2.dat",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "text/plain",
+          "response_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        },
+        {
+          "case": "dev3",
+          "url": "/dac-pe/h20261216131036/dev3",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "888880735684742f39d1d9ed622966e6ea5402ed490ec5ad083ac960de6eaa39",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 1
+        }
+      ]
+    },
+    {
+      "name": "http-negative",
+      "pcap": "tests/pcap/http-pe-download/negative.pcap",
+      "sha256": "51900b2992ce37bc52baa24d1993fccfddd0b44cf6914682e24e01b1a4b97426",
+      "packets": 50,
+      "transactions": [
+        {
+          "case": "neg1.exe",
+          "url": "/dac-pe/h20261216131036/neg1.exe",
+          "method": "GET",
+          "status": 200,
+          "length": 33,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "2efc02bc45296c47f26c48a1ccd0d3a6f6132e398640edaebd35e4ac57119b1f",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg2.bin",
+          "url": "/dac-pe/h20261216131036/neg2.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "cfd19c9e5ed38c15d1be3865e8be648f035d917398576820fa00e5ff0bbd3784",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg3.bin",
+          "url": "/dac-pe/h20261216131036/neg3.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "c9832a6bcce2cf7a93279c4c89ba32927a5d188a6af2d89fd9d558d354a790ba",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg4.bin",
+          "url": "/dac-pe/h20261216131036/neg4.bin",
+          "method": "GET",
+          "status": 200,
+          "length": 1024,
+          "content_type": "application/octet-stream",
+          "response_body_sha256": "8e1680f7b08a192838e064be59b57c78e44ffcff01c93e043d2c69b6350c51a7",
+          "request_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "expected_alerts": 0
+        },
+        {
+          "case": "neg5-upload",
+          "url": "/dac-pe/h20261216131036/neg5-upload",
+          "method": "POST",
+          "status": 200,
+          "length": 20,
+          "content_type": "text/plain",
+          "response_body_sha256": "c9068ebf6b2bc4910a3f7c38a7fe3709c71ac54f2106ab9c7dbdf0e55658d49f",
+          "request_body_sha256": "ec8a567ba465a3ee463d748d669a083ba83465ffdf50b823f7b308a020ace818",
+          "expected_alerts": 0
+        }
+      ]
+    }
+  ]
+}

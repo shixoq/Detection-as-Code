@@ -52,7 +52,8 @@ replay summary. Local structural checks on the anonymized files passed, includin
 preservation and checksums. The subsequent native run on GW also passed for all three anonymized
 fixtures and the isolated configuration, on Suricata 8.0.8. The
 [fixture report](../../suricata/dns-long-hex-label/fixture-report.json) records the expected 3/3/0
-alerts and complete DNS pairs. Live deployment and the first GitHub CI execution remain pending.
+alerts and complete DNS pairs. The [live check](../../../infra/suricata/dns-live.md) and
+[GitHub CI checks](../../../infra/suricata/ci.md) passed on 2026-12-14.
 
 Use the [automated fixture procedure](../../../infra/suricata/fixture-replay.md). Its separate
 configuration uses `HOME_NET: "[192.0.2.0/24]"`, matching the anonymized endpoints. The lab service's
