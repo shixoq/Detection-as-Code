@@ -1,8 +1,15 @@
 # Suricata validation in CI
 
 The first [GitHub Actions run](https://github.com/shixoq/Detection-as-Code/actions/runs/49304094471)
-failed during `suricata -T`. The updated container permissions await a successful CI run.
+failed during `suricata -T`. After the permissions fix, [run 41](https://github.com/shixoq/Detection-as-Code/actions/runs/49307238719)
+in PR #18 and [run 42](https://github.com/shixoq/Detection-as-Code/actions/runs/49307367322) on
+`main` passed on 2026-12-14, including configuration validation and all three DNS replays.
 The same runner and anonymized fixtures have passed on the lab's Suricata 8.0.8 installation.
+
+The updated workflow also includes the HTTP PE fixture manifest and six HTTP EVE checker regression
+tests. Native HTTP and DNS replays passed on GW with the extended runner; the
+[preserved lab reports](../../tests/suricata/http-pe-download/README.md) are separate from CI.
+The first GitHub execution of the expanded workflow remains pending.
 
 The `Validate and replay Suricata rules` job in [ci.yml](../../.github/workflows/ci.yml) uses
 the community `jasonish/suricata` image, pinned to the Linux amd64 manifest digest:
@@ -28,12 +35,13 @@ read-only with a separate writable mount for that directory.
 ## Checks and output
 
 1. Pull the pinned image on an Ubuntu 24.04 hosted runner.
-2. Run [scripts/test_suricata.py](../../scripts/test_suricata.py) as `suricata` in `/work` and verify
-   the engine reports version 8.0.8.
-3. Validate the isolated replay configuration and project rule with `suricata -T`.
-4. Replay the mixed, positive, and negative captured fixtures with checksum verification enabled.
-5. Check all expected DNS request/response names and exact alert names/counts, SID, revision,
-   endpoints, and direction. Negative traffic must be parsed; an empty replay cannot pass.
+2. For each of the DNS and HTTP PE manifests, run [scripts/test_suricata.py](../../scripts/test_suricata.py)
+   as `suricata` in `/work` and verify the engine reports version 8.0.8.
+3. Validate the isolated configuration and corresponding project rule with `suricata -T`.
+4. Replay each manifest's mixed, positive, and negative captured fixtures with checksums enabled.
+5. Check exact DNS request/response names or HTTP method/URL/status/MIME/body-length metadata, then
+   exact alert names/counts, SID, revision, endpoints and direction. Negative traffic must be parsed;
+   an empty replay cannot pass. HTTP records may omit `app_proto`; alert protocol checks remain strict.
 6. On failure, print the last 40 lines of each available `engine.log` in the job log.
 7. Upload available reports, EVE output, and engine logs as `suricata-results`, including failed
    runs that produced output. Retain artifacts for 14 days.
@@ -41,8 +49,10 @@ read-only with a separate writable mount for that directory.
 Network access and Linux capabilities are disabled for the replay container; packet capture
 capabilities are unnecessary when reading files. Image download occurs in the preceding step.
 Output is under ignored `build/suricata-ci/`; raw lab data is not an input to this job.
+Each detection has a separate subdirectory and `report.json`, with engine logs one level below it.
+The existing validation job runs `tests/test_suricata_http.py` with standard-library `unittest`.
 
-After the first successful PR run, add `Validate and replay Suricata rules` to the required status
+Add `Validate and replay Suricata rules` to the required status
 checks of the `main` ruleset. A workflow job's existence alone does not make it a required merge check.
 The existing Sigma validation job remains separate.
 

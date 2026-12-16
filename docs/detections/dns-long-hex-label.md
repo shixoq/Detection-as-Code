@@ -2,14 +2,15 @@
 rule_id: suricata-9001001
 title: DNS Query With a Long Hexadecimal Label
 attack: [T1071.004]
-status: draft
+status: tested
 ---
 
 # DNS Query With a Long Hexadecimal Label
 
 SID 9001001 revision 1 passed isolated replay and the live check on GW. Each of the three
-positive cases triggered once and all four controls stayed quiet. The write-up remains in draft
-pending the first [GitHub Actions run](../../infra/suricata/ci.md).
+positive cases triggered once and all four controls stayed quiet. The [GitHub CI checks](../../infra/suricata/ci.md)
+passed in PR #18 and on `main` after merging on 2026-12-14. Wazuh delivery and independent quality
+evaluation remain pending.
 
 ## Hypothesis
 

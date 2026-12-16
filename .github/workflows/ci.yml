@@ -42,6 +42,9 @@ jobs:
       - name: Check rule metadata
         run: python scripts/check_metadata.py
 
+      - name: Test HTTP EVE checker
+        run: python -m unittest discover -s tests -p test_suricata_http.py -v
+
       - name: Convert Windows rules to Splunk
         run: sigma convert --target splunk --pipeline sysmon --pipeline splunk_windows rules/sigma/windows
 
@@ -69,18 +72,22 @@ jobs:
           # The image's classification and reference files are readable only by suricata.
           # Grant the container the runner's group for the writable report directory.
           install -d -m 0775 build/suricata-ci
-          docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
-            --user suricata:suricata --group-add "$(id -g)" \
-            --volume "$PWD:/work:ro" \
-            --volume "$PWD/build/suricata-ci:/work/build/suricata-ci:rw" \
-            --workdir /work --entrypoint python3 \
-            "$SURICATA_IMAGE" scripts/test_suricata.py --output build/suricata-ci
+          for detection in dns-long-hex-label http-pe-download; do
+            docker run --rm --platform linux/amd64 --network none --cap-drop ALL \
+              --user suricata:suricata --group-add "$(id -g)" \
+              --volume "$PWD:/work:ro" \
+              --volume "$PWD/build/suricata-ci:/work/build/suricata-ci:rw" \
+              --workdir /work --entrypoint python3 \
+              "$SURICATA_IMAGE" scripts/test_suricata.py \
+              --manifest "tests/suricata/$detection/fixtures.json" \
+              --output "build/suricata-ci/$detection"
+          done
 
       - name: Show Suricata diagnostics on failure
         if: failure()
         run: |
           shopt -s nullglob
-          for log in build/suricata-ci/*/engine.log; do
+          for log in build/suricata-ci/*/*/engine.log; do
             echo "--- $log ---"
             tail -n 40 "$log"
           done
