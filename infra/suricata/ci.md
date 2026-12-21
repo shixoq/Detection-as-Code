@@ -9,7 +9,8 @@ The same runner and anonymized fixtures have passed on the lab's Suricata 8.0.8 
 The updated workflow also includes the HTTP PE fixture manifest and six HTTP EVE checker regression
 tests. Native HTTP and DNS replays passed on GW with the extended runner; the
 [preserved lab reports](../../tests/suricata/http-pe-download/README.md) are separate from CI.
-The first GitHub execution of the expanded workflow remains pending.
+With the expanded workflow, [run 43](https://github.com/shixoq/Detection-as-Code/actions/runs/49820394406) in PR #19 and [run 44](https://github.com/shixoq/Detection-as-Code/actions/runs/49820648456) on
+`main` passed on 2026-12-16.
 
 The `Validate and replay Suricata rules` job in [ci.yml](../../.github/workflows/ci.yml) uses
 the community `jasonish/suricata` image, pinned to the Linux amd64 manifest digest:
