@@ -6,7 +6,7 @@ Detections as code: hypothesis, rule, testing on real lab events, false-positive
 CI validation, and MITRE ATT&CK coverage mapping.
 
 > **Status:** stage 4 (Suricata) is in progress. Windows and Linux detections are lab-tested.
-> The first network detection passed DNS replay and all seven [live cases](tests/suricata/dns-long-hex-label/live-summary.json) on GW.
+> Both network detections passed GW replay, live cases and GitHub CI. Delivery of their alerts to Wazuh is pending.
 
 ## About
 
@@ -33,9 +33,8 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
   The agent reaches the manager through Tailscale installed inside the Wazuh VM.
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
-- **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS alerts
-  locally in EVE. Delivery to Wazuh is pending; [HTTP PE download detection](docs/detections/http-pe-download.md)
-  is in development.
+- **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS and HTTP
+  alerts locally in EVE. Delivery to Wazuh is pending.
 
 Wazuh processes events while the manager VM is running. Suricata logs alerts locally on GW
 independently of the manager. Resource usage is tracked in `docs/capacity.md`.
@@ -91,7 +90,8 @@ passed in PR #18 and on `main`.
 9001002 rev 1. Native configuration validation and replay on GW passed: mixed 8 HTTP transactions
 / 3 alerts, positive 3 / 3, negative 5 / 0. DNS regressions also passed with the extended runner.
 The live check on 2026-12-16 also passed all eight cases, with three project alerts and none on
-the five controls. The first HTTP GitHub CI run remains pending.
+the five controls. The HTTP replay and the DNS regression also passed in
+GitHub CI on 2026-12-16 (PR #19 and `main`).
 
 ## MITRE ATT&CK coverage
 

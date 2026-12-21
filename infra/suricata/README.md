@@ -62,7 +62,7 @@ The second [detection](../../docs/detections/http-pe-download.md) inspects PE he
 responses, replacing the User-Agent proposal. The capture was inspected and all three
 [isolated replays](http-pe-replay.md) passed on GW, with 3/3/0 alerts. The extended runner also
 passed DNS regressions. [Live verification](http-pe-live.md) passed all eight cases on 2026-12-16,
-with three project alerts and zero on five controls. HTTP coverage in GitHub CI remains unconfirmed.
+with three project alerts and zero on five controls. HTTP coverage passed in GitHub CI on 2026-12-16.
 A PE transfer alone does not establish malicious activity.
 
 ## Initial inventory

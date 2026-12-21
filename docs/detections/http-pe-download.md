@@ -2,14 +2,14 @@
 rule_id: suricata-9001002
 title: PE File Download Over Plaintext HTTP
 attack: [T1105]
-status: draft
+status: tested
 ---
 
 # PE File Download Over Plaintext HTTP
 
 Status: development traffic inspected; native configuration validation and all three anonymized
-fixture replays and all eight live cases passed on GW. The write-up remains in draft pending
-the first HTTP GitHub CI run. SID 9001002 revision 1 is loaded on the lab sensor.
+fixture replays and all eight live cases passed on GW. The HTTP replay and DNS regression passed
+in GitHub CI on 2026-12-16. Wazuh delivery and independent quality evaluation remain pending. SID 9001002 revision 1 is loaded on the lab sensor.
 This replaces the proposed User-Agent indicator in stage 4.
 
 ## Hypothesis
@@ -109,7 +109,7 @@ and all assertions are required before the runner records success.
 
 The [DNS regression report](../../tests/suricata/http-pe-download/dns-regression-report.json) also
 matches the unchanged DNS manifest: 7/3/4 DNS pairs and 3/3/0 alerts. These are lab results on the
-development fixtures. They establish neither GitHub CI success nor independent quality metrics.
+development fixtures. They are not independent quality metrics; GitHub CI is recorded in [ci.md](../../infra/suricata/ci.md).
 
 ### Live verification on 2026-12-16
 
@@ -130,7 +130,7 @@ Their `magic` and `sha256` values are null, so no file classification or hash ve
 claimed from those records. Fileinfo direction is also null in the supplied summary.
 
 The output contains no service reload messages or full endpoint tuples. It establishes local
-matching for the tagged development cases; Wazuh delivery, the first HTTP GitHub CI run and
+matching for the tagged development cases; Wazuh delivery and
 independent quality evaluation remain pending.
 
 ## False positives and exclusions

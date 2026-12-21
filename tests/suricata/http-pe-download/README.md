@@ -64,5 +64,4 @@ Service reload messages and client/server console output were not included in th
 
 ## Pending
 
-- First successful GitHub run including HTTP fixtures and checker regression tests.
 - Wazuh delivery and independent quality evaluation.
