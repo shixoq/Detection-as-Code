@@ -53,8 +53,9 @@ Native configuration validation and all three anonymized fixture replays passed 
 [fixture-replay.md](fixture-replay.md). The [CI job](ci.md) passed in PR #18 and on `main` on
 2026-12-14. The [live check](dns-live.md) on 2026-12-14 produced one SID 9001001 alert per
 positive case and zero for all four controls. See the [live EVE summary](../../tests/suricata/dns-long-hex-label/live-summary.json).
-GW has no Wazuh agent, so EVE is currently local and SIEM delivery remains pending. An agent would
-ship sensor alerts regardless of whether the sensor itself is an attack target.
+GW runs a Wazuh agent (since 2026-12-21) that ships EVE to the manager; SID 9001001 and 9001002 alerts arrive
+as native rules 153001 and 153002 (see the write-ups). The agent ships alerts regardless of whether the
+sensor itself is an attack target.
 GW-originated requests remain a troubleshooting control if a different path is not visible.
 No network changes have been made for this setup.
 

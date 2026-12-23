@@ -53,9 +53,8 @@ Output is under ignored `build/suricata-ci/`; raw lab data is not an input to th
 Each detection has a separate subdirectory and `report.json`, with engine logs one level below it.
 The existing validation job runs `tests/test_suricata_http.py` with standard-library `unittest`.
 
-Add `Validate and replay Suricata rules` to the required status
-checks of the `main` ruleset. A workflow job's existence alone does not make it a required merge check.
-The existing Sigma validation job remains separate.
+`Validate and replay Suricata rules` is a required status check of the `main` ruleset, together with
+`Validate and convert rules` (verified through the GitHub API on 2026-12-21).
 
 ## Sources for the pin
 

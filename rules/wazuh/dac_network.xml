@@ -1,0 +1,38 @@
+<!--
+  Native Wazuh rules for network detections of the Detection-as-Code project.
+  ID block 153000-153999, see docs/adr/0002-wazuh-rule-id-block.md.
+  Deployed to /var/ossec/etc/rules/dac_network.xml on the manager.
+  Events come from Suricata on the GW VM: the Wazuh agent on GW reads /var/log/suricata/eve.json, the built-in rule
+  86601 matches every Suricata alert and the rules below select ours by Suricata signature id.
+-->
+<group name="dac,suricata,network,">
+
+  <!--
+    DNS query with a long hexadecimal label (possible DNS tunneling or exfiltration), Suricata SID 9001001.
+    Write-up: docs/detections/dns-long-hex-label.md
+  -->
+  <rule id="153001" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^9001001$</field>
+    <description>Suricata: DNS query with a long hexadecimal label (possible DNS tunneling)</description>
+    <mitre>
+      <id>T1071.004</id>
+    </mitre>
+    <info type="text">writeup: docs/detections/dns-long-hex-label.md</info>
+  </rule>
+
+  <!--
+    Download of a Windows executable (PE) over HTTP, Suricata SID 9001002.
+    Write-up: docs/detections/http-pe-download.md
+  -->
+  <rule id="153002" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^9001002$</field>
+    <description>Suricata: Windows executable (PE) downloaded over HTTP</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <info type="text">writeup: docs/detections/http-pe-download.md</info>
+  </rule>
+
+</group>
