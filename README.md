@@ -6,7 +6,7 @@ Detections as code: hypothesis, rule, testing on real lab events, false-positive
 CI validation, and MITRE ATT&CK coverage mapping.
 
 > **Status:** stage 4 (Suricata) is in progress. Windows and Linux detections are lab-tested.
-> Both network detections passed GW replay, live cases and GitHub CI. Delivery of their alerts to Wazuh is pending.
+> Both network detections passed GW replay, live cases and GitHub CI. Their alerts reach Wazuh as native rules 153001 and 153002.
 
 ## About
 
@@ -34,7 +34,7 @@ Each detection has its own write-up in [`docs/detections/`](docs/detections/).
 - **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
   Wazuh VM. Agents send events to the manager.
 - **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS and HTTP
-  alerts locally in EVE. Delivery to Wazuh is pending.
+  alerts in EVE; a Wazuh agent on GW delivers them to the manager.
 
 Wazuh processes events while the manager VM is running. Suricata logs alerts locally on GW
 independently of the manager. Resource usage is tracked in `docs/capacity.md`.
@@ -84,7 +84,7 @@ Automated sample tests are planned for stage 5, and false-positive rates will be
 [DNS query with a long hexadecimal label](docs/detections/dns-long-hex-label.md) (T1071.004) uses
 [Suricata SID 9001001 rev 1](rules/suricata/dac_dns.rules). On 2026-12-14, each of three positive
 cases triggered once on GW and all four controls produced zero matches. The [Suricata CI job](infra/suricata/ci.md)
-passed in PR #18 and on `main`.
+passed in PR #18 and on `main`. In Wazuh its alerts surface as native rule 153001 (level 8).
 
 [PE file download over plaintext HTTP](docs/detections/http-pe-download.md) (T1105) uses SID
 9001002 rev 1. Native configuration validation and replay on GW passed: mixed 8 HTTP transactions

@@ -36,8 +36,8 @@ also matched the Python server banner. The procedure and result are in
    simply to make the new signatures fire.
 6. Use Suricata 8.0.8 as the initial compatibility target. Select and verify a pinned CI image
    before adding its checks; do not assume the image tag or paths from the version number alone.
-7. Record Suricata EVE results first and Wazuh ingestion results separately. The latter has not
-   yet been verified for these new development scenarios.
+7. Record Suricata EVE results first and Wazuh ingestion results separately. The latter was verified
+   on 2026-12-22 for both detections (see the write-ups).
 
 ## Consequences
 

@@ -9,8 +9,8 @@ status: tested
 
 SID 9001001 revision 1 passed isolated replay and the live check on GW. Each of the three
 positive cases triggered once and all four controls stayed quiet. The [GitHub CI checks](../../infra/suricata/ci.md)
-passed in PR #18 and on `main` after merging on 2026-12-14. Wazuh delivery and independent quality
-evaluation remain pending.
+passed in PR #18 and on `main` after merging on 2026-12-14. Its alerts reach Wazuh as native rule 153001
+(checked live on 2026-12-22). Independent quality evaluation remains pending.
 
 ## Hypothesis
 
@@ -169,7 +169,24 @@ for this tag. Reusing the development cases confirms live behavior on those inpu
 quality evaluation is scheduled for stage 6.
 
 The supplied output contains no service reload messages. GW had no Wazuh agent at the time of
-the check, so delivery to the manager still needs verification.
+this check; delivery to the manager is verified in the next section.
+
+### Wazuh delivery
+
+On 2026-12-21 a Wazuh agent 4.14.7 (name `GW`) was installed on GW with a JSON `localfile` entry for
+`/var/log/suricata/eve.json`. The manager received the three alerts of a fresh run (tag
+`l20261221134537`) with decoder `json`. The parent was the built-in rule 86601, and the final alert was
+the lab's own rule 100005 (level 5, any Suricata alert of severity 3). The project rule
+[153001](../../rules/wazuh/dac_network.xml) (level 8) is another child of 86601 that selects
+`alert.signature_id` 9001001, so it does not depend on 100005.
+
+`wazuh-logtest` on the [positive sample](../../tests/wazuh/dns-long-hex-label-positive.jsonl) (a real EVE alert
+from that run) fired 153001. On the [negative sample](../../tests/wazuh/dns-long-hex-label-negative.jsonl) (the same
+event with the SID replaced by 2013504, a synthetic control) only 100005 fired. A fresh live run on
+2026-12-22 (tag `l20261222133036`) produced exactly three alerts with SID 9001001 in `alerts.json` since
+2026-12-21 14:00 UTC, all rule 153001, level 8, agent `GW`. Rule 153001 replaced 100005 as the final alert
+although both are children of 86601; this matches the higher-level-wins observation in
+[ADR 0002](../../docs/adr/0002-wazuh-rule-id-block.md) but was not tested with the levels reversed.
 
 ## False positives and exclusions
 
@@ -177,6 +194,9 @@ Possible legitimate sources include tracking identifiers, CDN/cache keys, securi
 and other generated hostnames. These are hypotheses, not false positives measured in this lab.
 No exclusions are defined yet. Evaluate representative ordinary activity before tuning exclusions;
 the broader independent baseline evaluation remains part of stage 6.
+
+Observed in the lab so far: none of the four negative controls triggered in replay or live runs. The controls
+were designed together with the rule, so this says nothing about the false-positive rate on ordinary traffic.
 
 ## Limitations
 

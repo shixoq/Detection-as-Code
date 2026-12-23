@@ -113,7 +113,8 @@ permissions fix after the initial failed run. The fixture report above remains t
 
 ## Pending evidence
 
-- Record Wazuh ingestion separately from Suricata EVE results.
+- Independent quality evaluation (stage 6). Wazuh ingestion is recorded separately from Suricata EVE results in the
+  [write-up](../../../docs/detections/dns-long-hex-label.md#wazuh-delivery).
 
 The earlier HTTP `flow.start` year discrepancy remains unexplained. The original DNS pcap has 2026
 timestamps matching the supplied DNS records, but does not explain that earlier HTTP discrepancy.

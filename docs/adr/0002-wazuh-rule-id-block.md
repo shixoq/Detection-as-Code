@@ -21,7 +21,8 @@ Sigma rules are identified by a UUID, Wazuh rules by an integer.
 1. All native Wazuh rules of this project use IDs 150000-159999.
    - 150000-150999: Windows host detections
    - 151000-151999: Linux and services
-   - 152000-152999: network detections
+   - 152000-152999: the author's own portfolio detections (already occupied on the lab manager)
+   - 153000-153999: network detections (moved from 152000-152999 on 2026-12-21; the block was checked as free on the manager)
    - the rest is reserved
 2. Rules live in the repository under `rules/wazuh/` and are deployed to the manager as separate files named
    `dac_*.xml` in `/var/ossec/etc/rules/`. Files of other rule sets are never edited.

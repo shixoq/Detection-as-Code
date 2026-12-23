@@ -64,4 +64,5 @@ Service reload messages and client/server console output were not included in th
 
 ## Pending
 
-- Wazuh delivery and independent quality evaluation.
+- Independent quality evaluation. Wazuh delivery is recorded in the
+  [write-up](../../../docs/detections/http-pe-download.md#wazuh-delivery).

@@ -9,7 +9,8 @@ status: tested
 
 Status: development traffic inspected; native configuration validation and all three anonymized
 fixture replays and all eight live cases passed on GW. The HTTP replay and DNS regression passed
-in GitHub CI on 2026-12-16. Wazuh delivery and independent quality evaluation remain pending. SID 9001002 revision 1 is loaded on the lab sensor.
+in GitHub CI on 2026-12-16. Its alerts reach Wazuh as native rule 153002 (checked live on 2026-12-22).
+Independent quality evaluation remains pending. SID 9001002 revision 1 is loaded on the lab sensor.
 This replaces the proposed User-Agent indicator in stage 4.
 
 ## Hypothesis
@@ -130,8 +131,21 @@ Their `magic` and `sha256` values are null, so no file classification or hash ve
 claimed from those records. Fileinfo direction is also null in the supplied summary.
 
 The output contains no service reload messages or full endpoint tuples. It establishes local
-matching for the tagged development cases; Wazuh delivery and
-independent quality evaluation remain pending.
+matching for the tagged development cases. Independent quality evaluation remains pending.
+
+### Wazuh delivery
+
+The Wazuh agent on GW (4.14.7, name `GW`, installed on 2026-12-21, JSON `localfile` entry for
+`/var/log/suricata/eve.json`) ships the sensor's EVE to the manager. The project rule
+[153002](../../rules/wazuh/dac_network.xml) (level 10) is a child of the built-in rule 86601 that selects
+`alert.signature_id` 9001002.
+
+`wazuh-logtest` on the [positive sample](../../tests/wazuh/http-pe-download-positive.jsonl) (the real EVE alert for
+`/dac-pe/h20261216141608/dev3`) fired 153002. On the [negative sample](../../tests/wazuh/http-pe-download-negative.jsonl)
+(the same event with the SID replaced by 2013504, a synthetic control) only the lab's rule 100005 fired. A fresh live
+run on 2026-12-22 (tag `h20261222133152`) produced exactly three alerts with SID 9001002 in `alerts.json` since
+2026-12-21 14:00 UTC, all rule 153002, level 10, agent `GW`. The separate ET 2034635 server-banner alerts are
+not matched by 153002.
 
 ## False positives and exclusions
 
@@ -139,6 +153,9 @@ Legitimate HTTP distribution of Windows applications, packages, and updates can 
 or false-positive rate has been measured. No exclusions yet; assess actual sources and destinations
 before proposing allowlists. A correctly detected authorized download is a benign match for this
 triage signal and must not be counted as evidence of an attack.
+
+Observed in the lab so far: none of the five negative controls triggered in replay or live runs. The controls
+were designed together with the rule, so this says nothing about the false-positive rate on ordinary traffic.
 
 ## Limitations
 

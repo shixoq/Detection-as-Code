@@ -8,9 +8,9 @@ On 2026-12-14, the full configuration test passed. The [live run](../../tests/su
 `l20261214130622` matched the predictions in step 5 for all seven cases. The supplied EVE summary
 records three alerts from the running sensor. It contains no service reload messages.
 
-GW currently has no Wazuh agent. Suricata detection and local EVE logging work without one, but
-delivery of those alerts to Wazuh is not configured. An agent here would ship the sensor's local
-JSON events to the manager; its purpose is independent of whether the sensor itself is compromised.
+On 2026-12-14 GW had no Wazuh agent. Since 2026-12-21 it runs one that ships the sensor's local EVE to the
+manager (see [Wazuh delivery](#wazuh-delivery-is-a-separate-step)); its purpose is independent of whether
+the sensor itself is compromised.
 
 ## Read the current sensor configuration first
 
@@ -240,10 +240,19 @@ The separate project file can remain on disk unreferenced; deletion is not neede
 
 ## Wazuh delivery is a separate step
 
-There is currently no shipper on GW, so a local EVE alert must not be claimed as a Wazuh alert.
-For central review, the ordinary path is Suricata → EVE JSON → Wazuh agent on GW → manager.
-The documented Wazuh integration reads the live EVE file with a JSON `localfile` entry; installation
-and enrollment need the actual manager address/version and should be handled after the live rule check.
-Forwarding via a different supported collector is another option, but has not been configured here.
+A local EVE alert is not a Wazuh alert until the manager shows it. The path is Suricata → EVE JSON →
+Wazuh agent on GW → manager. Since 2026-12-21 GW runs Wazuh agent 4.14.7 (name `GW`, held with
+`apt-mark hold`) with this entry appended to `/var/ossec/etc/ossec.conf`:
+
+```xml
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/suricata/eve.json</location>
+  </localfile>
+</ossec_config>
+```
+
+The alerts arrive as native rule 153001; see the [write-up](../../docs/detections/dns-long-hex-label.md#wazuh-delivery).
 
 Reference: [Wazuh Suricata integration](https://documentation.wazuh.com/current/proof-of-concept-guide/integrate-network-ids-suricata.html).
