@@ -42,6 +42,9 @@ jobs:
       - name: Check rule metadata
         run: python scripts/check_metadata.py
 
+      - name: Run Sigma rules against samples
+        run: python -m pytest tests/run_tests.py -v
+
       - name: Test HTTP EVE checker
         run: python -m unittest discover -s tests -p test_suricata_http.py -v
 
