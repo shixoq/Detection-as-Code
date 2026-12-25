@@ -45,6 +45,16 @@ jobs:
       - name: Run Sigma rules against samples
         run: python -m pytest tests/run_tests.py -v
 
+      - name: Check ATT&CK coverage is up to date
+        run: python scripts/make_navigator_layer.py --check
+
+      - name: Upload ATT&CK Navigator layer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: navigator-layer
+          path: build/navigator-layer.json
+          retention-days: 14
+
       - name: Test HTTP EVE checker
         run: python -m unittest discover -s tests -p test_suricata_http.py -v
 
