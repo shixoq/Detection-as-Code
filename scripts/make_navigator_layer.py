@@ -74,11 +74,15 @@ def layer(coverage):
 
 
 def table(coverage):
-    lines = ["| Technique | Detection | Sigma | Wazuh | Suricata |", "|---|---|---|---|---|"]
+    lines = ["| Technique | Detection | Sigma | Wazuh | Suricata | Tests |", "|---|---|---|---|---|---|"]
     for technique, entry in coverage.items():
         url = f"https://attack.mitre.org/techniques/{technique.replace('.', '/')}/"
         cells = [", ".join(entry["rules"][kind]) or "—" for kind in KINDS]
-        lines.append(f"| [{technique}]({url}) | {entry['title']} | " + " | ".join(cells) + " |")
+        rules = entry["rules"]
+        tests = [name for kind, name in (("Sigma", "CI: samples"), ("Suricata", "CI: pcap replay")) if rules[kind]]
+        if rules["Wazuh"]:
+            tests.append("Wazuh: lab")
+        lines.append(f"| [{technique}]({url}) | {entry['title']} | " + " | ".join(cells + [", ".join(tests)]) + " |")
     return "\n".join(lines)
 
 
