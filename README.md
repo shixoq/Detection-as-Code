@@ -102,21 +102,21 @@ CI checks Sigma rules against saved samples and Suricata rules by pcap replay. N
 in the lab, not in CI. A covered technique does not mean that every way of using it is detected.
 
 <!-- coverage:start -->
-| Technique | Detection | Sigma | Wazuh | Suricata |
-|---|---|---|---|---|
-| [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | LSASS Memory Read Access From an Unexpected Process | [rule](rules/sigma/windows/proc_access_win_lsass_memory_read.yml) | 150004 | — |
-| [T1027.010](https://attack.mitre.org/techniques/T1027/010/) | PowerShell Encoded Command Execution | [rule](rules/sigma/windows/proc_creation_win_powershell_encoded_command.yml) | 150001 | — |
-| [T1033](https://attack.mitre.org/techniques/T1033/) | Whoami Execution | [rule](rules/sigma/windows/proc_creation_win_whoami_exec.yml) | — | — |
-| [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Scheduled Task Created With a Script Interpreter or a Public Folder Binary | [rule](rules/sigma/windows/win_security_scheduled_task_suspicious_action.yml) | 150002 | — |
-| [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | PowerShell Encoded Command Execution | [rule](rules/sigma/windows/proc_creation_win_powershell_encoded_command.yml) | 150001 | — |
-| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | DAC DNS query with a long hexadecimal label | — | 153001 | 9001001 |
-| [T1078](https://attack.mitre.org/techniques/T1078/) | SSH: successful authentication after repeated failures from the same source address | — | 151002 | — |
-| [T1098](https://attack.mitre.org/techniques/T1098/) | User Added To the Local Administrators Group | [rule](rules/sigma/windows/win_security_user_added_to_local_administrators.yml) | — | — |
-| [T1098.004](https://attack.mitre.org/techniques/T1098/004/) | Linux: SSH authorized_keys file modified | — | 151003 | — |
-| [T1105](https://attack.mitre.org/techniques/T1105/) | DAC PE header structure in HTTP download | — | 153002 | 9001002 |
-| [T1110](https://attack.mitre.org/techniques/T1110/) | SSH: repeated failed authentication of a valid user from one source address | — | 151001, 151002 | — |
-| [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | Local User Account Created With a Dollar Sign Name | [rule](rules/sigma/windows/win_security_local_user_created_dollar_name.yml) | 150003 | — |
-| [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Linux: sudoers configuration modified | — | 151004 | — |
+| Technique | Detection | Sigma | Wazuh | Suricata | Tests |
+|---|---|---|---|---|---|
+| [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | LSASS Memory Read Access From an Unexpected Process | [rule](rules/sigma/windows/proc_access_win_lsass_memory_read.yml) | 150004 | — | CI: samples, Wazuh: lab |
+| [T1027.010](https://attack.mitre.org/techniques/T1027/010/) | PowerShell Encoded Command Execution | [rule](rules/sigma/windows/proc_creation_win_powershell_encoded_command.yml) | 150001 | — | CI: samples, Wazuh: lab |
+| [T1033](https://attack.mitre.org/techniques/T1033/) | Whoami Execution | [rule](rules/sigma/windows/proc_creation_win_whoami_exec.yml) | — | — | CI: samples |
+| [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Scheduled Task Created With a Script Interpreter or a Public Folder Binary | [rule](rules/sigma/windows/win_security_scheduled_task_suspicious_action.yml) | 150002 | — | CI: samples, Wazuh: lab |
+| [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | PowerShell Encoded Command Execution | [rule](rules/sigma/windows/proc_creation_win_powershell_encoded_command.yml) | 150001 | — | CI: samples, Wazuh: lab |
+| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | DAC DNS query with a long hexadecimal label | — | 153001 | 9001001 | CI: pcap replay, Wazuh: lab |
+| [T1078](https://attack.mitre.org/techniques/T1078/) | SSH: successful authentication after repeated failures from the same source address | — | 151002 | — | Wazuh: lab |
+| [T1098](https://attack.mitre.org/techniques/T1098/) | User Added To the Local Administrators Group | [rule](rules/sigma/windows/win_security_user_added_to_local_administrators.yml) | — | — | CI: samples |
+| [T1098.004](https://attack.mitre.org/techniques/T1098/004/) | Linux: SSH authorized_keys file modified | — | 151003 | — | Wazuh: lab |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | DAC PE header structure in HTTP download | — | 153002 | 9001002 | CI: pcap replay, Wazuh: lab |
+| [T1110](https://attack.mitre.org/techniques/T1110/) | SSH: repeated failed authentication of a valid user from one source address | — | 151001, 151002 | — | Wazuh: lab |
+| [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | Local User Account Created With a Dollar Sign Name | [rule](rules/sigma/windows/win_security_local_user_created_dollar_name.yml) | 150003 | — | CI: samples, Wazuh: lab |
+| [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Linux: sudoers configuration modified | — | 151004 | — | Wazuh: lab |
 <!-- coverage:end -->
 
 ![ATT&CK Navigator layer with the covered techniques highlighted](docs/coverage/attack-navigator.png)
