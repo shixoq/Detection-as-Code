@@ -127,7 +127,7 @@ The Suricata replay runs in CI; see [infra/suricata](infra/suricata/README.md).
 | `scripts/` | metadata check, coverage generator, evaluation counting |
 | `eval/` | evaluation scenarios, runbook and time windows |
 | `infra/` | sensor and telemetry configuration |
-| `docs/` | write-ups, decisions (ADR), results, capacity log |
+| `docs/` | write-ups, [runbooks](docs/runbooks/alert-triage.md), decisions (ADR), results, capacity log |
 
 ## Limitations
 
