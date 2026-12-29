@@ -23,15 +23,21 @@ line, including the encoded argument, is recorded.
 
 The rule matches a process creation event when both conditions hold:
 
-1. the executable path ends with `\powershell.exe`;
-2. the command line contains ` -enc ` or ` -encodedcommand ` (matching is case-insensitive in Sigma).
+1. the executable path ends with `\powershell.exe` or the original file name is `PowerShell.EXE` (the native
+   Wazuh rule 150001 checks the original file name only);
+2. the command line has `-e`, `-ec` or any prefix of `-encodedcommand` from `-en` on, with `-` or `/`,
+   ignoring case.
+
+Changed on 2026-12-29, after the stage 6 evaluation: the first version matched only ` -enc ` and
+` -encodedcommand ` and only by the path of the executable.
 
 Rule file: `rules/sigma/windows/proc_creation_win_powershell_encoded_command.yml`.
 
-Known limitations of this first version (written from the `dev` scenarios only):
+Known limitations:
 
-- PowerShell accepts any unambiguous prefix of `-EncodedCommand`; other prefixes than `-enc` are not matched.
-- `pwsh.exe` (PowerShell 7) and renamed copies of `powershell.exe` are not matched.
+- Dash characters other than `-` and `/` are not matched.
+- `pwsh.exe` (PowerShell 7) is not matched.
+- When PowerShell starts PowerShell, the built-in rule 92057 (level 12) takes the event and 150001 is not shown.
 - An encoded argument at the very end of the command line without a trailing space is not matched.
 
 ## ATT&CK mapping

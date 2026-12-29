@@ -54,7 +54,8 @@ def main(argv=None) -> int:
     parser.add_argument("--print-requests", action="store_true", help="print request bodies and exit")
     args = parser.parse_args(argv)
 
-    lines = [line for line in args.events.read_text(encoding="utf-8").splitlines() if line.strip()]
+    # Split on newlines only: enriched auditd events contain the 0x1D character, which splitlines() treats as a break.
+    lines = [line for line in args.events.read_text(encoding="utf-8").split("\n") if line.strip()]
 
     if args.print_requests:
         for line in lines:

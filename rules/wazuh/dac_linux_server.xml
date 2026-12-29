@@ -46,7 +46,8 @@
   -->
   <rule id="151003" level="10">
     <if_sid>80781,80787</if_sid>
-    <field name="audit.file.name" type="pcre2">^/home/server/\.ssh/authorized_keys$</field>
+    <!-- audit.file.name holds only the first PATH record: for a rename (sed -i, editors) that is the directory. -->
+    <regex type="pcre2">name="/home/server/\.ssh/authorized_keys"</regex>
     <description>Linux: SSH authorized_keys file modified</description>
     <mitre>
       <id>T1098.004</id>

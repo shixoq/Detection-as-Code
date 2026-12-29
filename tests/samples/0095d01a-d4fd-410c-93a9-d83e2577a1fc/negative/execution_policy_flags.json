@@ -1,0 +1,14 @@
+{
+  "_note": "Synthetic: scenario W01 event with the command line replaced",
+  "EventID": 1,
+  "Channel": "Microsoft-Windows-Sysmon/Operational",
+  "UtcTime": "2026-12-28 14:28:09.148",
+  "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "OriginalFileName": "PowerShell.EXE",
+  "CommandLine": "powershell.exe -NoProfile -ep Bypass -ExecutionPolicy Bypass -File C:\\Scripts\\inventory.ps1",
+  "CurrentDirectory": "C:\\Windows\\system32\\",
+  "User": "LAB\\Administrator",
+  "IntegrityLevel": "High",
+  "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+  "ParentCommandLine": "\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\""
+}
