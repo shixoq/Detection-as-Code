@@ -2,104 +2,82 @@
 
 [![CI](https://github.com/shixoq/Detection-as-Code/actions/workflows/ci.yml/badge.svg)](https://github.com/shixoq/Detection-as-Code/actions/workflows/ci.yml)
 
-Detections as code: hypothesis, rule, testing on real lab events, false-positive analysis,
-CI validation, and MITRE ATT&CK coverage mapping.
+A home-lab detection engineering project: detections for Windows, Linux and network traffic kept as code, tested on
+real lab events, checked in CI and evaluated on attack scenarios that were not used to write them.
 
-> **Status:** stage 4 (Suricata) is in progress. Windows and Linux detections are lab-tested.
-> Both network detections passed GW replay, live cases and GitHub CI. Their alerts reach Wazuh as native rules 153001 and 153002.
+- **11 detections** written as Sigma, native Wazuh and Suricata rules, each with a write-up.
+- **CI** lints and converts the rules, runs every Sigma rule against positive and negative samples and replays pcaps
+  through Suricata.
+- **Evaluation** on a frozen rule set: 11 of 21 attack scenarios detected. The misses are explained, not hidden.
 
-## About
+## Results
 
-MVP goal: 6-8 detections (Sigma, native Wazuh rules, Suricata), each taken through a full cycle:
+Rules were frozen at `v0.6-tests` and the scenarios committed before the first run.
+Method, every miss and the limitations: [docs/RESULTS.md](docs/RESULTS.md).
 
-1. **Hypothesis**: what the attacker does and what trace it leaves behind.
-2. **Rule**: a Sigma file and, where needed, a native Wazuh rule sharing the same ID.
-3. **Test**: anonymized positive/negative event samples from the lab.
-4. **False-positive analysis** and tuning.
-5. **CI**: linting, metadata checks, conversion, and test runs.
-6. **Coverage**: an ATT&CK Navigator layer generated from rule tags.
+| Measure | Result |
+|---|---|
+| Attack scenarios detected | 11 of 21 executed (project rules only) |
+| Project alerts in 2.93 hours of ordinary activity | 0 |
+| Known false positive | Process Explorer triggers the LSASS rule |
 
-Each detection has its own write-up in [`docs/detections/`](docs/detections/).
+The most useful findings were simple evasions: a renamed binary, the short `-e` flag and `sed -i`, which replaces a
+file through a rename. The PowerShell and `authorized_keys` rules were fixed after the run; the numbers above are
+those of the first run. The scenarios were written by an AI assistant that had seen the rules, so this is not an
+independent test.
 
 ## Architecture
 
-- **Main PC**: a VMware VM running Wazuh all-in-one (manager, indexer, dashboard). It is powered on while rules
-  are developed and alerts are reviewed. While it is off, agents buffer events and deliver them after it is back up.
-  The decision and its limits are recorded in
-  [`docs/adr/0001-wazuh-allinone-in-vm.md`](docs/adr/0001-wazuh-allinone-in-vm.md).
-- **Server** (Ubuntu Server 26.04.1, 8 GB RAM, powered on when needed): Wazuh agent, auditd, fail2ban and Docker.
-  No application services are installed (see [`docs/adr/0003-no-adguard-samba.md`](docs/adr/0003-no-adguard-samba.md)).
-  Access is via SSH keys over Tailscale only, with no port forwarding.
-  The agent reaches the manager through Tailscale installed inside the Wazuh VM.
-- **Lab**: a Windows VM (Sysmon, Security) and Kali for reproducing techniques, in the same VMware network as the
-  Wazuh VM. Agents send events to the manager.
-- **Suricata** 8.0.8 on the [passive GW sensor](docs/adr/0004-suricata-passive-lab-sensor.md) records DNS and HTTP
-  alerts in EVE; a Wazuh agent on GW delivers them to the manager.
-
-Wazuh processes events while the manager VM is running. Suricata logs alerts locally on GW
-independently of the manager. Resource usage is tracked in `docs/capacity.md`.
-
-## Rule formats
-
-| Format | Location | Purpose |
-|---|---|---|
-| Sigma | `rules/sigma/` | portable detections (Windows, Linux) |
-| Wazuh (XML) | `rules/wazuh/` | native rules and decoders |
-| Suricata | `rules/suricata/` | network detections |
-
-## Repository structure
-
+```mermaid
+flowchart LR
+    subgraph lab["VMware lab network"]
+        win["Windows VM<br/>Sysmon, Security log"]
+        kali["Kali<br/>reproduces techniques"]
+        gw["GW sensor<br/>Suricata"]
+        wazuh["Wazuh all-in-one VM<br/>manager, indexer, dashboard"]
+    end
+    server["Ubuntu server<br/>auditd, sshd"]
+    win -- agent --> wazuh
+    gw -- "agent: eve.json" --> wazuh
+    server -- "agent over Tailscale" --> wazuh
 ```
-.github/       CI (GitHub Actions) and PR template
-docs/          detection write-ups, ADRs, capacity log, runbooks, evaluation results
-eval/          scenarios and results of the quality evaluation
-infra/         compose files, Wazuh notes, Ansible (no secrets)
-rules/         Sigma, Wazuh, and Suricata rules
-scripts/       metadata checks, Navigator layer generation
-tests/         event samples, Wazuh test inputs, pcaps, test runner
-```
+
+- The manager VM runs when rules are developed; agents buffer events while it is off
+  ([ADR 0001](docs/adr/0001-wazuh-allinone-in-vm.md)).
+- The physical server has SSH key access over Tailscale only and runs no application services
+  ([ADR 0003](docs/adr/0003-no-adguard-samba.md)).
+- Suricata works as a passive sensor on the lab gateway ([ADR 0004](docs/adr/0004-suricata-passive-lab-sensor.md)).
+- Detections only observe and report; nothing is blocked automatically.
 
 ## Detections
 
-The host detections cover Windows (stage 2) and Linux (stage 3). SSH, `authorized_keys`, and sudoers audit
-detections were validated live. Evaluation on unseen scenarios is planned for stage 6.
+| Detection | ATT&CK | Rules | Write-up |
+|---|---|---|---|
+| PowerShell encoded command | T1059.001, T1027.010 | Sigma, Wazuh 150001 | [write-up](docs/detections/powershell-encoded-command.md) |
+| Whoami execution | T1033 | Sigma | [write-up](docs/detections/whoami-execution.md) |
+| Suspicious scheduled task | T1053.005 | Sigma, Wazuh 150002 | [write-up](docs/detections/scheduled-task-creation.md) |
+| User added to local Administrators | T1098 | Sigma (built-in Wazuh 60154) | [write-up](docs/detections/user-added-to-local-administrators.md) |
+| Local user with a `$` name | T1136.001 | Sigma, Wazuh 150003 | [write-up](docs/detections/hidden-local-account-creation.md) |
+| LSASS memory read access | T1003.001 | Sigma, Wazuh 150004 | [write-up](docs/detections/lsass-memory-read.md) |
+| SSH repeated failures, then success | T1110, T1078 | Wazuh 151001, 151002 | [write-up](docs/detections/ssh-repeated-failed-logins.md) |
+| `authorized_keys` modified | T1098.004 | Wazuh 151003 | [write-up](docs/detections/authorized-keys-modification.md) |
+| sudoers modified | T1548.003 | Wazuh 151004 | [write-up](docs/detections/sudoers-modification.md) |
+| DNS query with a long hex label | T1071.004 | Suricata 9001001, Wazuh 153001 | [write-up](docs/detections/dns-long-hex-label.md) |
+| PE download over HTTP | T1105 | Suricata 9001002, Wazuh 153002 | [write-up](docs/detections/http-pe-download.md) |
 
-Linux detections use native Wazuh rules with positive and negative inputs in `tests/wazuh/`.
-CI runs every Sigma rule against its positive and negative samples ([ADR 0005](docs/adr/0005-sigma-test-execution.md));
-it does not run the native Wazuh rules. False-positive rates will be measured in stage 6.
+## How a detection is made
 
-| Detection | ATT&CK | Sigma rule | Wazuh rule | Write-up |
-|---|---|---|---|---|
-| PowerShell encoded command | T1059.001, T1027.010 | `proc_creation_win_powershell_encoded_command.yml` | 150001 | [write-up](docs/detections/powershell-encoded-command.md) |
-| Scheduled task with an interpreter or a public folder binary | T1053.005 | `win_security_scheduled_task_suspicious_action.yml` | 150002 | [write-up](docs/detections/scheduled-task-creation.md) |
-| User added to the local Administrators group | T1098 | `win_security_user_added_to_local_administrators.yml` | none (built-in rule 60154 covers it) | [write-up](docs/detections/user-added-to-local-administrators.md) |
-| Local user created with a dollar sign name | T1136.001 | `win_security_local_user_created_dollar_name.yml` | 150003 | [write-up](docs/detections/hidden-local-account-creation.md) |
-| LSASS memory read by an unexpected process | T1003.001 | `proc_access_win_lsass_memory_read.yml` | 150004 | [write-up](docs/detections/lsass-memory-read.md) |
-| Repeated SSH failures followed by a successful login | T1110, T1078 | none (native Wazuh rules 151001, 151002) | 151001, 151002 | [write-up](docs/detections/ssh-repeated-failed-logins.md) |
-| SSH `authorized_keys` modified | T1098.004 | none (native Wazuh rule) | 151003 | [write-up](docs/detections/authorized-keys-modification.md) |
-| Sudoers configuration modified | T1548.003 | none (native Wazuh rule) | 151004 | [write-up](docs/detections/sudoers-modification.md) |
-
-### Network detections
-
-[DNS query with a long hexadecimal label](docs/detections/dns-long-hex-label.md) (T1071.004) uses
-[Suricata SID 9001001 rev 1](rules/suricata/dac_dns.rules). On 2026-12-14, each of three positive
-cases triggered once on GW and all four controls produced zero matches. The [Suricata CI job](infra/suricata/ci.md)
-passed in PR #18 and on `main`. In Wazuh its alerts surface as native rule 153001 (level 8).
-
-[PE file download over plaintext HTTP](docs/detections/http-pe-download.md) (T1105) uses SID
-9001002 rev 1. Native configuration validation and replay on GW passed: mixed 8 HTTP transactions
-/ 3 alerts, positive 3 / 3, negative 5 / 0. DNS regressions also passed with the extended runner.
-The live check on 2026-12-16 also passed all eight cases, with three project alerts and none on
-the five controls. The HTTP replay and the DNS regression also passed in
-GitHub CI on 2026-12-16 (PR #19 and `main`).
+1. **Hypothesis**: what the attacker does and what trace it leaves.
+2. **Rule**: Sigma for portable host logic, native Wazuh XML where the lab needs it, Suricata for traffic.
+3. **Samples**: reduced positive and negative events from the lab.
+4. **False-positive analysis** in the write-up.
+5. **CI**: linting, metadata checks, conversion and tests; a failing check blocks the merge.
 
 ## MITRE ATT&CK coverage
 
-Generated from the rules by `scripts/make_navigator_layer.py`. To see it on the matrix, load `navigator-layer.json`
-(the `navigator-layer` artifact of a CI run, or `build/` after running the script) into the
-[ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/).
-CI checks Sigma rules against saved samples and Suricata rules by pcap replay. Native Wazuh rules are checked
-in the lab, not in CI. A covered technique does not mean that every way of using it is detected.
+Generated from the rules by `scripts/make_navigator_layer.py`. A covered technique does not mean that every way of
+using it is detected. Native Wazuh rules are checked in the lab, not in CI. To view the matrix, load the
+`navigator-layer` artifact of a CI run into the [ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/).
 
 <!-- coverage:start -->
 | Technique | Detection | Sigma | Wazuh | Suricata | Tests |
@@ -121,26 +99,13 @@ in the lab, not in CI. A covered technique does not mean that every way of using
 
 ![ATT&CK Navigator layer with the covered techniques highlighted](docs/coverage/attack-navigator.png)
 
-## Evaluation results
+## Run the checks locally
 
-_Will appear after stage 6: detection rate per rule, misses, and false positives
-on a "calm" activity set. Caveats: small sample size, single data source (one lab)._
-
-## Evaluation results
-
-Rules frozen at `v0.6-tests`, scenarios committed before the run. Details and limitations: [docs/RESULTS.md](docs/RESULTS.md).
-
-| Measure | Result |
-|---|---|
-| Attack scenarios detected | 11 of 21 executed |
-| Project alerts in 2.93 hours of ordinary activity | 0 |
-| Known false positive | Process Explorer triggers the LSASS rule |
-
-## Running checks locally
-
-The same checks that CI runs (Python 3.11 or newer):
+Python 3.11 or newer and git. `sigma check` downloads MITRE ATT&CK data, so it needs network access.
 
 ```bash
+git clone https://github.com/shixoq/Detection-as-Code.git
+cd Detection-as-Code
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -151,18 +116,25 @@ python -m pytest tests/run_tests.py
 python scripts/make_navigator_layer.py --check
 ```
 
-Run `python scripts/make_navigator_layer.py` after changing rules to regenerate the coverage table and layer.
+The Suricata replay runs in CI; see [infra/suricata](infra/suricata/README.md).
 
-## Principles
+## Repository structure
 
-- A rule without a test and a write-up does not reach `main`.
-- No real data goes into the repository, only anonymized samples.
-- Wazuh secrets, keys, and certificates are kept outside git.
-- Detections only observe and report, with no automatic blocking.
-- Attack techniques are reproduced only in lab VMs.
-- Third-party rules are used only with attribution, license information, and my own tests.
+| Path | Content |
+|---|---|
+| `rules/` | Sigma, Wazuh and Suricata rules |
+| `tests/` | event samples, Wazuh test inputs, pcaps, test runner |
+| `scripts/` | metadata check, coverage generator, evaluation counting |
+| `eval/` | evaluation scenarios, runbook and time windows |
+| `infra/` | sensor and telemetry configuration |
+| `docs/` | write-ups, decisions (ADR), results, capacity log |
+
+## Limitations
+
+- One small lab and one data source per detection; the calm data covers only a few hours.
+- Sample tests show how the SQLite form of a Sigma rule treats saved events, not how every SIEM treats them.
+- No real data is in the repository, only lab samples; secrets and keys are kept outside git.
 
 ## License
 
-MIT, see [`LICENSE`](LICENSE). Rules taken from third-party sources keep the license and
-authorship of the original (stated in the rule metadata).
+MIT, see [`LICENSE`](LICENSE). Third-party rules keep the license and authorship of the original.
