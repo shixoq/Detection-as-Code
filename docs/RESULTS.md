@@ -76,4 +76,19 @@ same behaviour is what made W12 count as detected.
 
 ## After fixes
 
-No rules were changed after the run. Later changes are reported here separately and do not replace the numbers above.
+Made on 2026-12-29, after the run above. The numbers above stay as measured.
+
+| Missed scenario | Change | Check |
+|---|---|---|
+| W01 | PowerShell rules accept `-e`, `-ec` and every prefix of `-EncodedCommand` | Sigma matches the repeated event. In Wazuh the built-in rule 92057 (level 12) raises the alert, so 150001 is not shown |
+| W02 | PowerShell rules identify the program by `OriginalFileName` | Sigma and 150001 fired on the repeated action |
+| L04 | 151003 looks for the path in every `PATH` record | `wazuh-logtest` on positive and negative samples, and 151003 fired on the repeated `sed -i` |
+
+The repeated actions are the ones the rules were changed for, and the W01 and W02 events are now test samples. This
+shows that the fixes work, not how well the rules detect unseen variants. The other misses are left as known
+limitations. The calm data was not collected again. The changed PowerShell Sigma rule was re-run over the 543
+archived process creations of the calm sessions with no match; the native Wazuh rules were not measured on ordinary
+activity after the change.
+
+Note on the first run: only project rules were counted. A scenario scored as missed may still have raised a built-in
+Wazuh alert.

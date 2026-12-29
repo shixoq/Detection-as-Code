@@ -29,9 +29,12 @@ a watched file.
 
 ## Detection logic
 
-Rule 151003 is a child of built-in rules 80781 and 80787. It raises the alert level to 10 only when the decoded
-`audit.file.name` is exactly `/home/server/.ssh/authorized_keys`. Other files watched with the same audit key do not
-match this rule.
+Rule 151003 is a child of built-in rules 80781 and 80787. It raises the alert level to 10 only when a `PATH` record
+of the event names `/home/server/.ssh/authorized_keys`. Other files watched with the same audit key do not match
+this rule.
+
+Changed on 2026-12-29, after the stage 6 evaluation: the first version compared the decoded `audit.file.name`,
+which for a rename (`sed -i`, many editors) holds the directory, so such changes were missed.
 
 Rule file: `rules/wazuh/dac_linux_server.xml`.
 

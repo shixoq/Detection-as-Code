@@ -2,13 +2,15 @@ title: PowerShell Encoded Command Execution
 id: 0095d01a-d4fd-410c-93a9-d83e2577a1fc
 status: experimental
 description: >
-    PowerShell started with an encoded command argument (-enc or -EncodedCommand). Attackers use it to hide
+    PowerShell started with an encoded command argument (-e, -ec or any prefix of -EncodedCommand), also when
+    the executable was renamed. Attackers use it to hide
     the script content in Base64 and to avoid quoting problems on the command line.
 references:
     - https://attack.mitre.org/techniques/T1059/001/
     - https://attack.mitre.org/techniques/T1027/010/
 author: Detection-as-Code lab
 date: 2026-11-29
+modified: 2026-12-29
 tags:
     - attack.execution
     - attack.t1059.001
@@ -19,11 +21,10 @@ logsource:
     product: windows
 detection:
     selection_img:
-        Image|endswith: '\powershell.exe'
+        - Image|endswith: '\powershell.exe'
+        - OriginalFileName: 'PowerShell.EXE'
     selection_cli:
-        CommandLine|contains:
-            - ' -enc '
-            - ' -encodedcommand '
+        CommandLine|re|i: '\s[-/](e|ec|en(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)\s'
     condition: all of selection_*
 falsepositives:
     - Management and deployment tools that pass scripts as encoded commands

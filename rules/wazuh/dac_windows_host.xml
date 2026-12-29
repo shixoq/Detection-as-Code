@@ -8,9 +8,9 @@
   <!-- Sigma rule 0095d01a-d4fd-410c-93a9-d83e2577a1fc: PowerShell Encoded Command Execution -->
   <rule id="150001" level="8">
     <if_group>sysmon_event1</if_group>
-    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
-    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(enc|encodedcommand)\s</field>
-    <description>PowerShell started with an encoded command (-enc or -EncodedCommand)</description>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s[-/](e|ec|en(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)\s</field>
+    <description>PowerShell started with an encoded command (-e, -ec or -EncodedCommand)</description>
     <mitre>
       <id>T1059.001</id>
       <id>T1027.010</id>
