@@ -126,6 +126,16 @@ in the lab, not in CI. A covered technique does not mean that every way of using
 _Will appear after stage 6: detection rate per rule, misses, and false positives
 on a "calm" activity set. Caveats: small sample size, single data source (one lab)._
 
+## Evaluation results
+
+Rules frozen at `v0.6-tests`, scenarios committed before the run. Details and limitations: [docs/RESULTS.md](docs/RESULTS.md).
+
+| Measure | Result |
+|---|---|
+| Attack scenarios detected | 11 of 21 executed |
+| Project alerts in 2.93 hours of ordinary activity | 0 |
+| Known false positive | Process Explorer triggers the LSASS rule |
+
 ## Running checks locally
 
 The same checks that CI runs (Python 3.11 or newer):
