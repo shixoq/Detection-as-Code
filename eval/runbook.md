@@ -112,19 +112,27 @@ Remove-Item "$env:TEMP\dac.jpg", "$env:TEMP\dac.zip"
 
 ## Linux server
 
-L01 and L02 are started from WS-01 (same `cs` and `ce` helpers). Type a wrong password six times.
-Wait at least 6 minutes between L01 and L02: rule 151001 stays silent for 300 seconds after an alert.
+L01 and L02 are run from Kali (192.168.1.x), not from WS-01: the server is on 192.168.1.79 and WS-01 is behind NAT.
+Run them in a Kali terminal, with the same `cs` and `ce` helpers defined in bash (the `ce` line appends to `~/dac-runs.csv` on Kali; copy those lines into `dac-runs.csv` afterwards).
+Type a wrong password six times, then the correct one. Wait at least 6 minutes between L01 and L02: rule 151001 stays silent for 300 seconds after an alert.
 
-```powershell
+```bash
+cs() { c=$1; s=$(date -u +%FT%TZ); sleep 5; }
+ce() { sleep 30; echo "$c,$s,$(date -u +%FT%TZ)" | tee -a ~/dac-runs.csv; }
+srv=192.168.1.79
+
 cs L01
-1..6 | ForEach-Object { ssh -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 server@$srv exit }
+for i in 1 2 3 4 5 6; do ssh -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 server@$srv exit; done
 ssh -o PubkeyAuthentication=no server@$srv exit   # type the correct password
 ce
 
+sleep 360
 cs L02
-1..6 | ForEach-Object { ssh -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 server@$srv exit; Start-Sleep 40 }
+for i in 1 2 3 4 5 6; do ssh -o PubkeyAuthentication=no -o NumberOfPasswordPrompts=1 server@$srv exit; sleep 40; done
 ce
 ```
+
+Local commands for L03–L06 and O03 are run on server-linux-1 itself, as `server`; they do not need the network.
 
 On server-linux-1:
 
